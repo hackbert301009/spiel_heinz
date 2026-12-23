@@ -24,6 +24,7 @@
     "supportedTargets": [
         "arcade"
     ],
+    "disableTargetTemplateFiles": true,
     "preferredEditor": "pyprj",
     "languageRestriction": "python-only"
 }
