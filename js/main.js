@@ -18,11 +18,11 @@ function el(tag, kids = [], props = {}) {
 
 // ---- Fortschritt ----
 const KEY = 'heinz-v1';
-const progress = { unlocked: 0, best: {}, music: true, sfx: true, crt: false };
+const progress = { unlocked: 0, best: {}, music: true, sfx: true, crt: false, still: false };
 try {
   const raw = JSON.parse(localStorage.getItem(KEY)) ?? {};
   if (Number.isInteger(raw.unlocked)) progress.unlocked = Math.max(0, Math.min(COUNT - 1, raw.unlocked));
-  for (const k of ['music', 'sfx', 'crt']) if (typeof raw[k] === 'boolean') progress[k] = raw[k];
+  for (const k of ['music', 'sfx', 'crt', 'still']) if (typeof raw[k] === 'boolean') progress[k] = raw[k];
   for (let i = 0; i < COUNT; i++) {
     const b = raw.best?.[i];
     if (b && isNum(b.score) && isNum(b.stars) && isNum(b.time)) progress.best[i] = { score: Math.round(b.score), stars: Math.min(3, Math.round(b.stars)), time: b.time };
@@ -59,11 +59,13 @@ function showProgress() {
 // ---- Ton und Kapitel kommen nach, die Seite wartet nicht darauf ----
 const mute = { unlock() {}, sfx() {}, voice() {}, music() {}, setMusic() {}, setSfx() {} };
 let audio = mute, track = null;
-const loading = Promise.all([
-  import('./chapters.js'),
-  import('./audio.js').then(({ Sound }) => { audio = new Sound(); audio.setMusic(progress.music); audio.setSfx(progress.sfx); }).catch(() => {}),
-]);
-loading.then(([{ CHAPTERS }]) => CHAPTERS.forEach((c, i) => {
+const loading = import('./chapters.js');
+import('./audio.js').then(({ Sound }) => {
+  audio = new Sound();
+  audio.setMusic(progress.music); audio.setSfx(progress.sfx);
+  if (track) audio.music(track);
+}).catch(() => {}); // ohne Ton geht es auch
+loading.then(({ CHAPTERS }) => CHAPTERS.forEach((c, i) => {
   const panel = $(`[data-chapter="${i}"]`);
   $('h3', panel).textContent = c.title; $('.text', panel).textContent = c.text;
 }), () => {});
@@ -84,7 +86,7 @@ const setTouch = (mode) => play.classList.toggle('with-touch', mode === 'touch')
 input.onMode = setTouch;
 setTouch(input.mode);
 input.bindPad($('#pad')); input.bindButton($('#btn-a'), 'a'); input.bindButton($('#btn-b'), 'b');
-play.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') input.setMode('touch'); });
+play.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') input.setMode('touch'); }, true);
 
 function build() {
   game = new Game({ canvas: $('#screen'), dialog: $('#dialog'), input, audio: sound, chapters: chapters.map((c) => c.scene), onFinish, onGameOver, onPause: pause });
@@ -103,9 +105,9 @@ async function start(index, checkpoint = 0) {
   busy = true;
   unlock();
   try {
-    const [mod] = await loading;
-    chapters = mod.CHAPTERS;
-    await document.fonts.load('20px "Jersey 15"').catch(() => {});
+    chapters = (await loading).CHAPTERS;
+    // Hängt die Schrift, geht es nach kurzer Zeit trotzdem los.
+    await Promise.race([document.fonts.load('20px "Jersey 15"').catch(() => {}), new Promise((ok) => setTimeout(ok, 1500))]);
   } catch {
     const n = $('#notice');
     n.textContent = 'Das Spiel konnte nicht geladen werden. Bitte lade die Seite neu.'; n.hidden = false;
@@ -190,6 +192,8 @@ function step(dir) {
   all[(at + dir + all.length) % all.length]?.focus();
   sound.sfx('select');
 }
+// Ein Klick daneben soll den Fokus nicht wegnehmen.
+sheet.addEventListener('mousedown', (e) => { if (!e.target.closest('button')) e.preventDefault(); });
 sheet.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); step(1); }
   if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
@@ -223,8 +227,8 @@ function pollPad() {
 }
 
 function toggle(label, key, apply) {
-  const b = el('button.btn.switch', [el('span', label), el('span')], { type: 'button' });
-  const show = () => { b.lastChild.textContent = progress[key] ? 'an' : 'aus'; b.setAttribute('aria-pressed', progress[key]); };
+  const b = el('button.btn.switch', [el('span', label), el('span', '', { 'aria-hidden': 'true' })], { type: 'button', role: 'switch' });
+  const show = () => { b.lastChild.textContent = progress[key] ? 'an' : 'aus'; b.setAttribute('aria-checked', progress[key]); };
   b.onclick = () => { progress[key] = !progress[key]; save(); apply(progress[key]); show(); sound.sfx('click'); };
   show();
   return b;
@@ -297,9 +301,10 @@ const full = $('#full');
 full.hidden = !document.fullscreenEnabled;
 full.onclick = async () => {
   try {
-    if (document.fullscreenElement) { full.dataset.byHand = '1'; await document.exitFullscreen(); return; }
-    await play.requestFullscreen({ navigationUI: 'hide' });
-    await screen.orientation?.lock?.('landscape');
+    if (document.fullscreenElement) { full.dataset.byHand = '1'; await document.exitFullscreen(); } else {
+      await play.requestFullscreen({ navigationUI: 'hide' });
+      await screen.orientation?.lock?.('landscape');
+    }
   } catch { /* nicht jedes Gerät erlaubt das */ }
   if (sheet.hidden) stage.focus({ preventScroll: true });
 };
@@ -315,5 +320,10 @@ document.addEventListener('fullscreenchange', () => {
 $('#play-now').onclick = () => start(progress.best[COUNT - 1] ? 0 : nextChapter());
 showProgress();
 const site = startSite({ onQuak: () => { unlock(); sound.sfx('quack'); }, onTap: (key, pitch) => { unlock(); if (key === 'duck') sound.sfx('quack'); else sound.voice(pitch); } });
+
+const motion = $('#motion'), setStill = () => { site.still = progress.still; motion.textContent = progress.still ? 'Bewegung starten' : 'Bewegung anhalten'; };
+motion.hidden = matchMedia('(prefers-reduced-motion: reduce)').matches;
+motion.onclick = () => { progress.still = !progress.still; save(); setStill(); };
+setStill();
 
 if (location.search.includes('debug')) window.__heinz = { get game() { return game; }, start, close, input, progress, site, onFinish, onGameOver };

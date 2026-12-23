@@ -64,7 +64,7 @@ class Car extends Hero {
     this.rel += this.vx * dt; this.y += this.vy * dt;
     if (this.rel < 30 || this.rel > 120) { this.rel = clamp(this.rel, 30, 120); this.vx = 0; }
     if (this.y < ROAD.y0 || this.y > ROAD.y1) { this.y = clamp(this.y, ROAD.y0, ROAD.y1); this.vy = 0; }
-    if (i.pressed('a')) game.scene.honk();
+    if (i.pressed('a') || i.pressed('b')) game.scene.honk();
   }
   update(dt) {
     super.update(dt);
@@ -294,7 +294,7 @@ export default class Ransbach extends Chapter {
     const cost = (l) => Math.abs(l - a.lane) + (this.pickups.some((p) => p.x > a.x - 60 && Math.abs(p.y - LANES[l]) < 14) ? 3 : 0);
     open.sort((p, q) => cost(p) - cost(q));
     if (open.length) a.lane = open[0]; else { a.leaving = true; a.vx = Math.max(a.vx, this.speed) + 90; }
-    a.sy = 0.88; a.honked = true;
+    a.sy = 0.88;
     a.shout(pick(['Ist ja gut!', 'Drängler!', 'Ja, ja!', 'Frechheit!', 'Ich fahre 80!']), 1.1);
   }
 

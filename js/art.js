@@ -157,7 +157,7 @@ const ARROW = [
   '.....ffff.....',
 ];
 
-/** Alle Einzelbilder. Figuren schauen nach rechts, sofern nicht anders erwähnt. */
+/** Alle Einzelbilder. Figuren schauen nach rechts, nur die Autos nach links. */
 export const IMG = {
   hero: paint(heroRows),
   duck: paint(SPRITES.duck),
@@ -362,11 +362,10 @@ const BUILD = {
       sky: ['#0d0a24', '#130e30', '#1b133f', '#261a50'],
       layers: [
         { c: stars, y: -16, p: 0.03 },
-        { c: stars, y: 6, p: 0.05 },
+        { c: stars, y: 6, p: 0.05, planet: [206, 26, 15] },
         { c: hills, y: 12, p: 0.5 },
         { c: land, y: 12, p: 1, down: '#8d6fb4' },
       ],
-      planet: [206, 26, 15],
       horizon: 72,
     };
   },
@@ -409,19 +408,20 @@ function drawSky(g, key, wd, w, h, off) {
       q.globalAlpha = 0.25; disc(q, x + right, y + off, r + 5, col);
       q.globalAlpha = 1; disc(q, x + right, y + off, r, col);
     }
-    if (wd.planet) {
-      const [x, y, r] = wd.planet;
-      q.globalAlpha = 0.18; disc(q, x + right, y + off, r + 4, '#7ec8ff');
-      q.globalAlpha = 1; disc(q, x + right, y + off, r, '#3d8fe0');
-      q.globalCompositeOperation = 'source-atop';
-      q.fillStyle = '#6fce7a';
-      for (const [dx, dy, ww, hh] of [[-9, -8, 9, 4], [-7, -4, 6, 5], [1, 1, 9, 5], [3, 6, 5, 4], [6, -7, 5, 3]]) q.fillRect(x + right + dx, y + off + dy, ww, hh);
-      q.globalCompositeOperation = 'source-over';
-    }
     if (skyCache.size > 24) skyCache.clear();
     skyCache.set(id, c);
   }
   g.drawImage(c, 0, 0);
+}
+
+function drawPlanet(g, [px, y, r], w, off) {
+  const x = px + w - W;
+  g.save();
+  g.globalAlpha = 0.18; disc(g, x, y + off, r + 4, '#7ec8ff');
+  g.globalAlpha = 1; disc(g, x, y + off, r, '#3d8fe0');
+  g.fillStyle = '#6fce7a';
+  for (const [dx, dy, ww, hh] of [[-9, -8, 9, 4], [-7, -4, 6, 5], [1, 1, 9, 5], [3, 6, 5, 4], [6, -7, 5, 3]]) g.fillRect(x + dx, y + off + dy, ww, hh);
+  g.restore();
 }
 
 // Theater: prozedural, damit es jede Breite füllt.
@@ -487,6 +487,7 @@ export function drawWorld(g, key, cam = 0, t = 0, w = W, h = H) {
     const y = l.y + off;
     if (l.up && y > 0) { g.fillStyle = l.up; g.fillRect(0, 0, w, y); }
     for (; x < w; x += tw) g.drawImage(l.c, x, y);
+    if (l.planet) drawPlanet(g, l.planet, w, off); // vor den Sternen, hinter den Hügeln
     if (l.down) { g.fillStyle = l.down; g.fillRect(0, y + l.c.height, w, h); }
   }
 }

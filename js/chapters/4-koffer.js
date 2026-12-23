@@ -94,7 +94,7 @@ export default class KofferKapitel extends Chapter {
     this.state = 'idle';                       // idle | show | input | wait | done
     this.seq = []; this.round = 0; this.step = 0; this.idleT = 0; this.puzzleT = 0; this.busy = false;
     this.lit = [0, 0, 0, 0]; this.pop = [0, 0, 0, 0]; this.redT = 0; this.bolts = [0, 0, 0];
-    this.solved = 0; this.held = null; this.diag = 0; this.coins = []; this.rays = 0;
+    this.held = null; this.diag = 0; this.coins = []; this.rays = 0;
     this.motes = Array.from({ length: 34 }, () => ({ x: rnd(0, W), y: rnd(20, 130), s: rnd(2, 7), p: rnd(0, 6) }));
   }
 
@@ -170,7 +170,7 @@ export default class KofferKapitel extends Chapter {
       }
       // Riegel auf
       yield 0.25;
-      this.solved++; this.bolts[this.round] = 0.01; this.case.jolt = 0.3;
+      this.bolts[this.round] = 0.01; this.case.jolt = 0.3;
       game.audio.sfx('perfect'); game.shake(2);
       game.burst(CASE.x - 16 + this.round * 16, 27, 12, [PAL[5], '#ffffff', PAL.b], { speed: 60 });
       for (const l of LAMPS) game.burst(l.x, l.y, 4, [l.on, '#ffffff'], { speed: 50 });
@@ -248,9 +248,9 @@ export default class KofferKapitel extends Chapter {
     duck.data.free = true; duck.shout('Nak!!', 1);
     game.audio.sfx('charge');
     this.pull = true;
-    this.run(this.suck(duck, 0)); this.run(this.suck(hero, 0.35)); this.run(this.suck(gold, 0.75));
+    this.run(this.suck(duck, 0.45)); this.run(this.suck(hero, 0.8)); this.run(this.suck(gold, 1.2));
     const t1 = this.t;
-    yield () => { this.glowIn = clamp((this.t - t1 - 0.7) / 1.3, 0, 1); return this.glowIn >= 1; };
+    yield () => { this.glowIn = clamp((this.t - t1 - 1.15) / 1.3, 0, 1); return this.glowIn >= 1; };
     yield 0.5;
   }
   *fountain() {

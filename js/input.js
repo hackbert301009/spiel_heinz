@@ -21,14 +21,17 @@ export class Input {
       e.preventDefault();
       this.setMode('keys');
       if (!e.repeat) this.hit.add(n);
-      this.keys.add(n);
+      this.keys.add(e.code);
     });
-    addEventListener('keyup', (e) => { const n = KEYS[e.code]; if (n) this.keys.delete(n); });
+    addEventListener('keyup', (e) => {
+      this.keys.delete(e.code);
+      if (e.key === 'Meta') this.keys.clear(); // macOS meldet das Loslassen bei gehaltener Cmd-Taste nicht
+    });
     addEventListener('blur', () => this.clear());
   }
   setMode(m) { if (this.mode !== m) { this.mode = m; this.onMode?.(m); } }
   clear() { this.keys.clear(); this.touch.clear(); this.pad.clear(); this.hit.clear(); this.stick = { x: 0, y: 0 }; }
-  down(n) { return this.keys.has(n) || this.touch.has(n) || this.pad.has(n); }
+  down(n) { return [...this.keys].some((c) => KEYS[c] === n) || this.touch.has(n) || this.pad.has(n); }
   get x() { return this.stick.x || (this.down('right') ? 1 : 0) - (this.down('left') ? 1 : 0); }
   get y() { return this.stick.y || (this.down('down') ? 1 : 0) - (this.down('up') ? 1 : 0); }
   /** true genau in dem Bild, in dem gedrückt wurde: 'a','b','pause','left','right','up','down' */

@@ -483,7 +483,7 @@ export class Game {
     scene.draw(gl);
     this.drawHud(gl);
     d.imageSmoothingEnabled = false;
-    const s = this._shake;
+    const s = this.paused ? 0 : this._shake;
     const ox = s ? Math.round(rnd(-s, s)) * k : 0, oy = s ? Math.round(rnd(-s, s)) * k * 0.6 : 0;
     d.fillStyle = INK; d.fillRect(0, 0, W * k, H * k);
     d.drawImage(this.lo, ox, oy, W * k, H * k);
@@ -503,9 +503,10 @@ export class Game {
     for (const a of s.actors) if (a.bubble && a.visible) this.drawBubble(a.bubble.text, a.x - cam, a.y - a.z - a.img.height - 5);
     for (const f of this.floats) this.text(f.text, clamp(f.x - cam, 22, W - 22), f.y, { size: 8, color: f.color, alpha: Math.min(1, f.life * 3) });
     s.overlay?.();
+    const big = this.canvas.clientWidth < 520 ? 1.3 : 1; // auf kleinen Bildschirmen größer
     if (!this.dialog.active) {
-      if (s.stats.coinsMax) this.text(`${s.stats.coins}/${s.stats.coinsMax}`, W - 19, 9.5, { size: 8, align: 'right', color: '#ffd91f' });
-      if (s.objective) this.text(s.objective, W / 2, H - 8, { size: 7.5, color: '#fff6ea' });
+      if (s.stats.coinsMax) this.text(`${s.stats.coins}/${s.stats.coinsMax}`, W - 19, 9.5, { size: 8 * big, align: 'right', color: '#ffd91f' });
+      if (s.objective) this.text(s.objective, W / 2, H - 7 - 1.5 * big, { size: 7.5 * big, color: '#fff6ea' });
     }
     if (this.banner) {
       const b = this.banner, a = Math.min(1, b.t * 4, (b.max - b.t) * 6 + 0.1);

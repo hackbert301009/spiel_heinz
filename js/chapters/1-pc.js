@@ -185,8 +185,8 @@ export default class Pc extends Chapter {
 
     yield* this.visit(this.heinz, 'Frag Heinz');
     yield* this.say('hero', 'Heinz, wie funktioniert das?');
-    yield* this.say('heinz', 'Drück das Knöppsche A.');
-    if (this.game.key('a') !== 'A') yield* this.say('heinz', `Bei dir heißt das Knöppsche: ${this.game.key('a')}.`);
+    yield* this.say('heinz', 'Drück das Knöpsche A.');
+    if (this.game.key('a') !== 'A') yield* this.say('heinz', `Bei dir heißt das Knöpsche: ${this.game.key('a')}.`);
     yield* this.say('heinz', 'Ich muss die Maulwurfshügel besäen und parieren lehren.');
     this.spots = this.spots.filter((s) => s.actor !== this.heinz);
     this.run(this.heinzLeaves());

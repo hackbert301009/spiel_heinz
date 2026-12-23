@@ -199,7 +199,7 @@ const SCENES = {
     if (open > 0.5) v.say('Ich liebe Gold!', mid + 48, y(120) - 22);
   },
   moon(g, v) {
-    const { y, mid } = v, k = v.t % 14, wx = mid + 8, hx = wx - 16, base = y(118);
+    const { y } = v, mid = Math.min(v.mid, v.x1 - 66), k = v.t % 14, wx = mid + 8, hx = wx - 16, base = y(118);
     const blows = [2, 2.9, 3.8, 4.7, 5.6, 6.5], done = blows.filter((s) => k > s + 0.08).length, blow = blows.find((s) => k >= s && k < s + 0.5);
     const fallen = k > 6.6, rise = k > 12.4 ? seg(k, 12.4, 13.8) : 1;
     const hop = fallen ? Math.abs(Math.sin(k * 6)) * 7 : 0;
@@ -281,6 +281,7 @@ class Band {
     let s = wide < 600 || (wide < 960 && this.panel) ? 3 : this.key === 'hero' ? Math.max(4, Math.round(wide / 380)) : Math.max(4, Math.round(wide / 300));
     if (!small && this.key !== 'outro') s = Math.min(s, Math.max(2, Math.floor(h / H)));
     if (this.key === 'outro') s = Math.min(s, 4);
+    if (small) s = Math.max(3, Math.min(s, Math.floor(h / 48)));
     this.s = s; this.w = Math.ceil(w / s); this.h = Math.ceil(h / s);
     this.canvas.width = this.w; this.canvas.height = this.h;
     this.canvas.style.width = `${this.w * s}px`; this.canvas.style.height = `${this.h * s}px`;
@@ -363,11 +364,11 @@ export function startSite({ onQuak, onTap }) {
     onQuak();
   });
 
-  const site = { paused: false };
+  const site = { paused: false, still: false }; // paused: Spiel offen, still: vom Besucher angehalten
   let last = 0;
   const frame = (now) => {
     requestAnimationFrame(frame);
-    if (site.paused || document.hidden || calm.matches || now - last < 30) return;
+    if (site.paused || site.still || document.hidden || calm.matches || now - last < 30) return;
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     for (const b of bands) if (b.visible) { b.t += dt; b.draw(); }
