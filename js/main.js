@@ -126,6 +126,7 @@ async function start(index, checkpoint = 0) {
     history.pushState({ play: true }, '');
   }
   closeSheet();
+  play.classList.toggle('needs-b', index === 3); // B braucht nur der Koffer
   game.checkpoint = checkpoint;
   game.startChapter(index, checkpoint);
   resume();
@@ -297,6 +298,7 @@ function onGameOver() {
 }
 
 $('#pause').onclick = pause;
+addEventListener('blur', () => { if (!play.hidden) pause(); });
 const full = $('#full');
 full.hidden = !document.fullscreenEnabled;
 full.onclick = async () => {

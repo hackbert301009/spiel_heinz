@@ -110,7 +110,7 @@ export default class KofferKapitel extends Chapter {
     this.spot({ y: 100 });
     yield 0.6;
     yield* this.say('hero', 'Was ist das für ein Koffer?');
-    yield* this.say('duck', 'Nak.');
+    yield* this.say('duck', 'Quak.');
     yield* this.appear();
     yield* this.say('hero', 'Oh, ein Goldständer.');
     yield* this.say('gold', 'Ich liebe Gold, öffne den Koffer mit B.');
@@ -171,6 +171,7 @@ export default class KofferKapitel extends Chapter {
       // Riegel auf
       yield 0.25;
       this.bolts[this.round] = 0.01; this.case.jolt = 0.3;
+      this.score(150, CASE.x, 40);
       game.audio.sfx('perfect'); game.shake(2);
       game.burst(CASE.x - 16 + this.round * 16, 27, 12, [PAL[5], '#ffffff', PAL.b], { speed: 60 });
       for (const l of LAMPS) game.burst(l.x, l.y, 4, [l.on, '#ffffff'], { speed: 50 });
@@ -178,6 +179,7 @@ export default class KofferKapitel extends Chapter {
       if (this.round < ROUNDS.length - 1) yield 0.9;
     }
     this.busy = false; this.state = 'open';
+    this.score(Math.max(0, Math.round(LIMIT - this.puzzleT)) * 10 + (this.stats.misses ? 0 : 300)); // Bonus für Tempo und Fehlerfreiheit
     yield 0.4;
   }
   /** Spielt die Folge vor, mit jeder Runde etwas zügiger. */
@@ -195,7 +197,7 @@ export default class KofferKapitel extends Chapter {
     const { game } = this;
     this.idleT = 0;
     if (d === this.seq[this.step]) {
-      this.light(d, 0.26); this.step++;
+      this.light(d, 0.26); this.step++; this.score(20);
       game.burst(LAMPS[d].x, LAMPS[d].y, 5, [LAMPS[d].on, '#ffffff'], { speed: 60 });
       if (this.step >= this.seq.length) this.state = 'ok';
     } else {
@@ -239,13 +241,13 @@ export default class KofferKapitel extends Chapter {
     const t0 = this.t;
     this.run(this.fountain());
     yield () => { this.case.open = Math.min(1, Math.max(0.01, (this.t - t0) / 0.3)); return this.case.open >= 1; };
-    hero.sy = 0.8; duck.shout('Nak?!', 1.2); game.audio.sfx('quack');
+    hero.sy = 0.8; duck.shout('Quak?!', 1.2); game.audio.sfx('quack');
     yield 1.6;
     yield* this.say('gold', 'Gold. Endlich mal jemand, der mich versteht.');
     yield* this.say('hero', 'Das Licht zieht aber ganz schön.');
     yield* this.say('gold', 'Das ist kein Koffer. Das ist ein Eingang.');
     // Alle werden ins Licht gezogen.
-    duck.data.free = true; duck.shout('Nak!!', 1);
+    duck.data.free = true; duck.shout('Quak!!', 1);
     game.audio.sfx('charge');
     this.pull = true;
     this.run(this.suck(duck, 0.45)); this.run(this.suck(hero, 0.8)); this.run(this.suck(gold, 1.2));

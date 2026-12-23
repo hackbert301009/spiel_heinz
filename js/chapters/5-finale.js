@@ -154,6 +154,7 @@ export default class Finale extends Chapter {
     super(...args);
     this.world = 'moon';
     this.width = W;
+    this.again = this.checkpoint === 0.5; // Neuversuch an der Mauer, ohne Dialog
     this.checkpoint = clamp(Math.floor(this.checkpoint) || 0, 0, 3);
     this.lobs = [];     // Würfe im Bogen mit Zielmarke
     this.rubble = [];   // Trümmer mit Schwerkraft
@@ -172,7 +173,7 @@ export default class Finale extends Chapter {
   setup() {
     this.game.checkpoint = this.checkpoint;
     this.game.audio.music('finale');
-    this.addHero(this.checkpoint ? HOME.x : 34, HOME.y);
+    this.addHero(this.checkpoint ? HOME.x : 34, HOME.y).whiff = 0.28;
     this.zonie = this.add(new Actor(IMG.zonie, 134, 112, { speed: 60 }));
     this.gold = this.boss(IMG.gold, 'Goldständer', GOLD);
     this.heinz = this.boss(IMG.heinzFinal, 'Heinz', '#6fb6ff');
@@ -215,11 +216,14 @@ export default class Finale extends Chapter {
     yield* this.walk(hero, 88, HOME.y, 60);
     hero.flip = false;
     yield 0.3;
-    yield* this.talk('hero', 'Der Kampf beginnt, sobald die Mauer gefallen ist.');
-    yield* this.talk('zonie', 'Hier wird nischt fallen.');
-    yield* this.talk('hero', 'Hier geht\'s um einen Kampf.');
-    yield* this.talk('hero', 'Scheiß Zonie.');
-    yield* this.talk('zonie', 'Immer feste drof, mit A.');
+    if (!this.again) {
+      yield* this.talk('hero', 'Der Kampf beginnt, sobald die Mauer gefallen ist.');
+      yield* this.talk('zonie', 'Hier wird nischt fallen.');
+      yield* this.talk('hero', 'Hier geht\'s um einen Kampf.');
+      yield* this.talk('hero', 'Scheiß Zonie.');
+      yield* this.talk('zonie', `Immer feste drof, mit ${this.game.key('a')}.`);
+    }
+    this.game.checkpoint = 0.5;
     this.game.audio.sfx('swing');
     yield* this.hop(zonie, wall.x + 4, wall.top - 1, 0.75, 46);
     wall.rider = zonie;
@@ -688,8 +692,8 @@ export default class Finale extends Chapter {
     yield () => {
       const t = this.t - t0;
       cast.forEach((a, i) => { a.z = Math.abs(Math.sin(t * 5 + i * 0.7)) * 11; });
-      if (t > next && t < 4.4) { next = t + 0.32; this.firework(); }
-      return t > 5;
+      if (t > next && t < 7.4) { next = t + 0.32; this.firework(); }
+      return t > 8;
     };
     for (const a of cast) a.z = 0;
   }
@@ -716,11 +720,11 @@ export default class Finale extends Chapter {
     if (this.guardStun > 0) this.guardStun -= dt;
     // Schlag auf Mauer oder müde Gegner, je Schlag nur einmal
     if (h.slashing && !this.locked) {
-      if (this.wall && this.fighting && h.swingId !== this.lastSwing && !h.flip && h.x > this.wall.left - 26 && this.wall.hits < WALL_HITS) { this.lastSwing = h.swingId; this.hitWall(); }
+      if (this.wall && this.fighting && h.swingId !== this.lastSwing && !h.flip && h.x > this.wall.left - 26 && this.wall.hits < WALL_HITS) { this.lastSwing = h.swingId; h.landed = true; this.hitWall(); }
       for (const b of this.fighters) {
         const d = b.data, dx = b.x - h.x;
         if (d.tired <= 0 || d.hp <= 0 || d.last === h.swingId || Math.abs(dx) > 28 || Math.abs(b.y - h.y) > 17 || (Math.abs(dx) > 7 && dx < 0 !== h.flip)) continue;
-        if (this.damage(b)) { d.last = h.swingId; if (++d.slashes >= 2) d.tired = Math.min(d.tired, 0.3); }
+        if (this.damage(b)) { h.landed = true; d.last = h.swingId; if (++d.slashes >= 2) d.tired = Math.min(d.tired, 0.3); }
       }
     }
     for (const b of [this.gold, this.heinz, this.zonie]) {

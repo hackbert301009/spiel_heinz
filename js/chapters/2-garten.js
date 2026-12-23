@@ -117,13 +117,13 @@ export default class Garten extends Chapter {
   constructor(...args) {
     super(...args);
     this.world = 'garden';
-    this.taught = 0;
+    this.taught = [0, 0, 3, 7][this.checkpoint]; // Neuversuch ab der letzten Welle
     this.hills = [];
     this.arrivals = [];   // geplante Einschläge, damit nie zwei zugleich kommen
     this.teaching = false; // erster Maulwurf mit Hilfestellung
     this.heartAt = 0;
     this.cheer = { heinz: 0, boy: 0 };
-    this.lastSwing = 0; this.swingHit = true;
+    this.lastSwing = 0;
     this.petals = 0; this.shoutAt = 6;
   }
 
@@ -134,13 +134,13 @@ export default class Garten extends Chapter {
     const retry = this.checkpoint > 0;
     this.heinz = this.add(new Actor(IMG.heinzHand, retry ? 52 : 152, retry ? 98 : 118, { speed: 60 }));
     this.boy = this.add(new Actor(IMG.boy, retry ? 71 : 180, retry ? 98 : 119, { speed: 60, flip: true }));
-    this.addHero(retry ? 146 : -12, 121);
+    this.addHero(retry ? 146 : -12, 121).whiff = 0.28;
   }
 
   *script() {
     this.locked = true;
     if (this.checkpoint > 0) yield 0.6; else yield* this.intro();
-    this.game.checkpoint = 1; // bei einem Neuversuch geht es direkt in den Garten
+    this.game.checkpoint = Math.max(1, this.checkpoint); // bei einem Neuversuch geht es direkt in den Garten
     yield* this.lesson();
     yield* this.outro();
   }
@@ -168,12 +168,12 @@ export default class Garten extends Chapter {
 
   *lesson() {
     this.locked = false; this.fighting = true;
-    this.banner('Pariere!', 'Zwölf Maulwürfe wollen was lernen', 2);
+    this.banner('Pariere!', this.taught ? `Noch ${GOAL - this.taught} Maulwürfe` : 'Zwölf Maulwürfe wollen was lernen', 2);
     this.showGoal();
     this.shoutAt = this.t + 8;
     yield 1.2;
-    let wave = 1;
-    this.teaching = true;
+    let wave = this.taught < 3 ? 1 : this.taught < 7 ? 2 : 3;
+    this.teaching = this.taught === 0;
     while (this.taught < GOAL) {
       const want = this.taught < 3 ? 1 : this.taught < 7 ? 2 : 3;
       if (want > wave) { wave = want; this.heinz.bubble = this.boy.bubble = null; this.banner(want === 2 ? 'Zwei auf einmal!' : 'Drei auf einmal!', '', 1.5); yield 0.9; }
@@ -241,8 +241,10 @@ export default class Garten extends Chapter {
   teach(h) {
     const { game } = this;
     this.taught++; this.teaching = false;
+    if (this.taught === 3) game.checkpoint = 2;
+    if (this.taught === 7) game.checkpoint = 3;
     h.dizzy = 1.7; h.flash = 0.25; h.sx = 1.45; h.sy = 0.6; h.level = Math.min(2, h.level + 1);
-    this.score(100, h.x, h.y - 28, 'Gelehrt!', '#a5ea6a');
+    this.score(100, h.x, h.y - 28, 'Belehrt!', '#a5ea6a');
     game.audio.sfx('brick'); game.shake(2); game.freeze(0.05);
     game.burst(h.x, h.y - 12, 10, ['#7d4a3a', '#a2644a', '#ffffff'], { speed: 80 });
     game.burst(h.x, h.y - 12, 16, PETALS, { speed: 60, g: 50, life: 1 });
@@ -271,7 +273,6 @@ export default class Garten extends Chapter {
     if (hit) { this.heinz.bubble = this.boy.bubble = null; this.say1(this.heinz, pick(OUCH)); }
     return hit;
   }
-  onParry() { this.swingHit = true; }
 
   tick(dt) {
     const { hero, game } = this;
@@ -295,15 +296,13 @@ export default class Garten extends Chapter {
         hero.y = clamp(h.y - 3 + (dy * k) / 1.7, this.area.y0, this.area.y1);
       }
     }
-    // Ein Schlag ins Leere kostet Zeit: Dauerdrücken hilft nicht.
-    if (hero.swingId !== this.lastSwing && hero.swing >= 0) { this.lastSwing = hero.swingId; this.swingHit = false; this.poke(); }
-    if (hero.swing < 0 && !this.swingHit) { this.swingHit = true; hero.cd = Math.max(hero.cd, 0.28); }
+    if (hero.swingId !== this.lastSwing && hero.swing >= 0) { this.lastSwing = hero.swingId; this.poke(); }
 
     if (this.teaching) for (const s of this.shots) if (!s.back) { // Zeitlupe für den allerersten Klumpen
       const v = Math.hypot(s.vx, s.vy), near = Math.hypot(hero.x - s.x, hero.y - 8 - s.y) < 27, k = (s.data.speed * (near ? 0.35 : 1)) / v;
       s.vx *= k; s.vy *= k;
     }
-    if (hero.hp <= 2 && this.t > this.heartAt && !this.pickups.length) {
+    if (hero.hp <= (this.heartAt ? 2 : 3) && this.t > this.heartAt && !this.pickups.length) {
       this.heartAt = this.t + 14;
       const [x, y] = pick([[116, 124], [176, 124], [146, 116], [92, 118]].filter(([px, py]) => Math.hypot(px - hero.x, py - hero.y) > 24));
       this.drop('heart', x, y);
@@ -335,7 +334,7 @@ export default class Garten extends Chapter {
     for (const h of this.hills) { this.stop(h.task); h.warn = 0; h.shot = null; }
     yield 1.5;
     this.fighting = false;
-    this.banner('Alle gelehrt!', 'Der Garten blüht', 2.4);
+    this.banner('Alle belehrt!', 'Der Garten blüht', 2.4);
     game.audio.sfx('win');
     this.petals = 3;
     for (const h of this.hills) { // alle winken noch mal
@@ -404,10 +403,10 @@ export default class Garten extends Chapter {
   }
 
   result() {
-    const { perfect, hits } = this.stats;
+    const { perfect, hits } = this.stats, need = [6, 6, 5, 3][this.checkpoint];
     return [
-      { text: 'Zwölf Maulwürfe gelehrt', ok: true },
-      { text: 'Mindestens 6-mal perfekt pariert', ok: perfect >= 6 },
+      { text: 'Zwölf Maulwürfe belehrt', ok: true },
+      { text: `Mindestens ${need}-mal perfekt pariert`, ok: perfect >= need },
       { text: 'Höchstens einmal getroffen', ok: hits <= 1 },
     ];
   }

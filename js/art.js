@@ -167,7 +167,7 @@ export const IMG = {
   heinzHand: paint(SPRITES.heinzHand),
   heinzFinal: paint(SPRITES.heinzFinal),
   boy: paint(SPRITES.boy),
-  gaby: paint(SPRITES.gaby),
+  gaby: paint(SPRITES.gaby, { 2: '#b13fb5', e: '#6d2378' }) /* sonst sieht sie aus wie der Held */,
   gold: paint(SPRITES.gold, { 3: '#ffd91f', b: '#e09a1a', 1: '#fff6c9', d: '#ffe98a', c: '#a85f14' }),
   zonie: paint(SPRITES.zonie),
   car: paint(SPRITES.car),
@@ -356,12 +356,13 @@ const BUILD = {
   moon() {
     const M = { 3: '#8d6fb4', d: '#b9a4d6', b: '#75609c', c: '#46366a' };
     const stars = layer('moon', (ch, x, y) => (y < 35 && ch !== 'f' ? { 3: '#ffe98a', c: '#6f68a8', b: '#c9c2f0' }[ch] : null));
+    const dust = layer('moon', (ch, x, y) => (y < 35 ? { c: '#6f68a8', b: '#c9c2f0' }[ch] : null)); // ohne große Sterne, dort sitzen die Anzeigen
     const hills = layer('moon', (ch, x, y) => (y >= 34 && y < 54 && ch !== 'f' ? M[ch] : null));
     const land = layer('moon', (ch, x, y) => (y >= 50 ? M[ch] : null));
     return {
       sky: ['#0d0a24', '#130e30', '#1b133f', '#261a50'],
       layers: [
-        { c: stars, y: -16, p: 0.03 },
+        { c: dust, y: -16, p: 0.03 },
         { c: stars, y: 6, p: 0.05, planet: [206, 26, 15] },
         { c: hills, y: 12, p: 0.5 },
         { c: land, y: 12, p: 1, down: '#8d6fb4' },

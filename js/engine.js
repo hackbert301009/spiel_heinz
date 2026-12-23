@@ -60,6 +60,7 @@ export class Hero extends Actor {
   constructor(x, y) {
     super(IMG.hero, x, y, { speed: 78 });
     this.max = 5; this.hp = 5; this.inv = 0; this.swing = -1; this.cd = 0; this.swingId = 0; this.canAttack = true;
+    this.whiff = 0; this.landed = false; // whiff: Zusatzpause nach einem Schlag ins Leere, gegen Dauerdrücken
   }
   /** Schlag aktiv? Dann werden Geschosse pariert und Gegner getroffen. */
   get slashing() { return this.swing >= 0 && this.swing < SWING; }
@@ -76,14 +77,17 @@ export class Hero extends Actor {
   }
   attack(game) {
     if (this.cd > 0) return;
-    this.swing = 0; this.cd = SWING_CD; this.swingId++; this.sx = 1.18; this.sy = 0.88;
+    this.swing = 0; this.landed = false; this.cd = SWING_CD; this.swingId++; this.sx = 1.18; this.sy = 0.88;
     game.audio.sfx('swing');
   }
   update(dt) {
     super.update(dt);
     this.inv = Math.max(0, this.inv - dt);
     this.cd = Math.max(0, this.cd - dt);
-    if (this.swing >= 0 && (this.swing += dt) > SWING) this.swing = -1;
+    if (this.swing >= 0 && (this.swing += dt) > SWING) {
+      this.swing = -1;
+      if (!this.landed) this.cd = Math.max(this.cd, this.whiff);
+    }
   }
   draw(g) {
     if (!this.visible) return;
@@ -239,6 +243,7 @@ export class Chapter {
   }
   parried(s) {
     const perfect = this.hero.swing < 0.09;
+    this.hero.landed = true;
     this.stats.parries++;
     if (perfect) this.stats.perfect++;
     s.back = true; s.life = 3;
@@ -461,7 +466,10 @@ export class Game {
     }
   }
   puff(x, y, color = '#ffffff') { this.particles.push({ x, y, vx: rnd(-6, 6), vy: rnd(-18, -8), g: 0, life: rnd(0.4, 0.9), c: color, size: 2 }); }
-  float(text, x, y, color = '#ffffff') { this.floats.push({ text, x, y, color, life: 0.9 }); }
+  float(text, x, y, color = '#ffffff') {
+    while (this.floats.some((f) => Math.abs(f.x - x) < 36 && Math.abs(f.y - y) < 8)) y -= 8; // nicht übereinander
+    this.floats.push({ text, x, y, color, life: 0.9 });
+  }
   drawParticles(g) { for (const p of this.particles) { g.fillStyle = p.c; g.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size); } }
 
   /** Scharfer Text in voller Auflösung; Koordinaten in logischen Pixeln. */
@@ -517,7 +525,7 @@ export class Game {
   drawBubble(text, x, y) {
     const d = this.d, k = this.k, size = 7.5;
     const w = this.textWidth(text, size) + 9, h = 13;
-    const bx = clamp(x - w / 2, 3, Math.max(3, W - w - 3)), by = Math.max(3, y - h);
+    const bx = clamp(x - w / 2, 3, Math.max(3, W - w - 3)), by = clamp(y - h, 3, H - h - 5);
     d.fillStyle = INK; d.fillRect((bx - 1) * k, by * k, (w + 2) * k, h * k); d.fillRect(bx * k, (by - 1) * k, w * k, (h + 2) * k);
     d.fillStyle = '#fff6ea'; d.fillRect(bx * k, by * k, w * k, h * k);
     const tx = clamp(x, bx + 4, bx + w - 4);

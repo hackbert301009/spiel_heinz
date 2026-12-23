@@ -157,7 +157,7 @@ export default class Ransbach extends Chapter {
     duck.x = 40; duck.y = 133; duck.shadow = true; duck.bob = true;
     yield 0.9;
     yield* this.say('hero', 'Lasst uns nach Ransbach.');
-    yield* this.say('duck', 'Nak.');
+    yield* this.say('duck', 'Quak.');
     yield* this.say('hero', 'Vorne ist voll. Du sitzt auf dem Dach.');
     yield* this.walk(man, 92, 121);
     this.game.audio.sfx('open');
@@ -207,10 +207,10 @@ export default class Ransbach extends Chapter {
     this.fighting = false;
     game.audio.sfx('win');
     for (let i = 0; i < 3; i++) { game.burst(car.x - 40 + i * 40, 88, 14, [PAL[5], PAL[2], PAL[7], '#ffffff'], { speed: 80 }); yield 0.18; }
-    this.duck.shout('Nak!', 1.2); game.audio.sfx('quack'); this.duckV = 90;
+    this.duck.shout('Quak!', 1.2); game.audio.sfx('quack'); this.duckV = 90;
     yield 1.1;
     yield* this.say('hero', 'Ransbach. Hab ich mir größer vorgestellt.');
-    yield* this.say('duck', 'Nak.');
+    yield* this.say('duck', 'Quak.');
     yield* this.say('hero', this.crashes ? 'Das mit den Beulen war vorher schon.' : 'Kein Kratzer. Das glaubt uns wieder keiner.');
     yield* this.say('hero', 'Da drüben ist ein Theater. Da brennt noch Licht.');
     yield 0.3;
@@ -378,7 +378,7 @@ export default class Ransbach extends Chapter {
     for (const p of this.props) if (p.blitz && !p.done && car.x > p.x - 12) {
       p.done = true; this.flashT = game.calm ? 0 : 0.22; game.audio.sfx('click');
       game.float('Bitte lächeln!', p.x + 24, 34, '#ffffff');
-      duck.shout('Nak!', 0.9);
+      duck.shout('Quak!', 0.9);
     }
     this.objective = this.hintUntil > this.t && !this.locked ? `Schleicher voraus! ${game.key('a')}: Hupe` : '';
   }

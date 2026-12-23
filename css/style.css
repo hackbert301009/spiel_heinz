@@ -262,6 +262,8 @@ dd kbd { min-width: 28px; height: 30px; padding: 0 6px 4px; font-size: 20px; }
 }
 .ab .a { background: var(--red); right: calc(var(--r) + 16px); bottom: calc(var(--b) + 84px); }
 .ab .b { background: #1b5f9e; right: calc(var(--r) + 96px); bottom: calc(var(--b) + 20px); }
+.turn { display: none; }
+#play:not(.needs-b) .ab .b { display: none; }
 .ab .on { translate: 0 3px; filter: brightness(1.25); }
 
 /* Weniger breit als 16:9: Knöpfe in eine Leiste über dem Bild */
@@ -275,6 +277,8 @@ dd kbd { min-width: 28px; height: 30px; padding: 0 6px 4px; font-size: 20px; }
   .with-touch .pad:is(.up, .down, .left, .right), .with-touch .ab .on { opacity: .85; }
   .pad { left: calc(var(--l) + 2px); }
   .with-touch .ab .b { right: calc(var(--r) + 100px); }
+  .with-touch .ab .a { right: calc(var(--r) + 6px); }
+  #play:not(.needs-b) .ab .a { bottom: calc(var(--b) + 40px); }
 }
 @media (orientation: portrait) {
   #play.with-touch { align-items: start; }
@@ -284,6 +288,8 @@ dd kbd { min-width: 28px; height: 30px; padding: 0 6px 4px; font-size: 20px; }
   .ab .a { right: 5vw; top: calc(50% - var(--d) * .62); }
   .ab .b { right: calc(5vw + var(--d) * .68); top: calc(50% + var(--d) * .62); }
   .ab .on { translate: 0 calc(-50% + 3px); }
+  #play:not(.needs-b) .ab .a { --d: min(29vw, 150px); right: 9vw; top: 50%; }
+  .turn { display: block; position: absolute; left: 0; right: 0; bottom: 18px; margin: 0; text-align: center; font: 400 21px/1 var(--pixel); color: #a79bb8; }
 }
 
 /* ---- Pause, Ergebnis, Niederlage ---- */
