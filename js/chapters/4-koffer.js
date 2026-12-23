@@ -89,7 +89,7 @@ export default class KofferKapitel extends Chapter {
     this.hero.canAttack = false;
     this.case = this.add(new Koffer(CASE.x, CASE.y));
     this.gold = null;
-    this.dark = 0.78; this.glowIn = 0;         // glowIn: Licht über der Bühne am Schluss
+    this.dark = 0.78; this.glowIn = 0; this.out = 0; // glowIn: Licht über der Bühne am Schluss
     this.spots = [{ x: 60, y: 122, on: 0, want: 0, follow: this.hero }];
     this.state = 'idle';                       // idle | show | input | wait | done
     this.seq = []; this.round = 0; this.step = 0; this.idleT = 0; this.puzzleT = 0; this.busy = false;
@@ -253,6 +253,8 @@ export default class KofferKapitel extends Chapter {
     this.run(this.suck(duck, 0.45)); this.run(this.suck(hero, 0.8)); this.run(this.suck(gold, 1.2));
     const t1 = this.t;
     yield () => { this.glowIn = clamp((this.t - t1 - 1.15) / 1.3, 0, 1); return this.glowIn >= 1; };
+    const t2 = this.t; // Licht aus, sonst schimmert es matschig hinter dem Ergebnis durch
+    yield () => { this.out = clamp((this.t - t2 - 0.25) / 0.6, 0, 1); return this.out >= 1; };
     yield 0.5;
   }
   *fountain() {
@@ -426,6 +428,7 @@ export default class KofferKapitel extends Chapter {
     }
     if (this.flash > 0) { g.fillStyle = `rgba(255,250,220,${Math.min(1, this.flash * 2.6)})`; g.fillRect(0, 0, W, H); }
     if (this.glowIn) { g.fillStyle = `rgba(255,244,196,${this.glowIn})`; g.fillRect(0, 0, W, H); }
+    if (this.out) { g.fillStyle = `rgba(29,20,40,${this.out})`; g.fillRect(0, 0, W, H); }
   }
 
   overlay() {
