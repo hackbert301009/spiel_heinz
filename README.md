@@ -1,24 +1,55 @@
- 
+# Heinz Strunk Simulator
 
+Ein kleines Pixelabenteuer in fünf Kapiteln: PC reparieren, Maulwürfe parieren, nach Ransbach fahren, Koffer knacken und im Finale die Mauer einreißen.
 
-> Diese Seite bei [https://hackbert301009.github.io/spiel_heinz/](https://hackbert301009.github.io/spiel_heinz/) öffnen
+**Spielen:** [hackbert301009.github.io/spiel_heinz](https://hackbert301009.github.io/spiel_heinz/)
 
-## Als Erweiterung verwenden
+## Steuerung
 
-Dieses Repository kann als **Erweiterung** in MakeCode hinzugefügt werden.
+| | Tastatur | Touch | Gamepad |
+| --- | --- | --- | --- |
+| Laufen | Pfeiltasten oder WASD | Steuerkreuz | Stick oder Steuerkreuz |
+| A: ansprechen, schlagen, parieren, hupen | Leertaste | A | A |
+| B: Koffer öffnen | B | B | B |
+| Pause | Esc oder P | Pausenknopf | Start |
 
-* öffne [https://arcade.makecode.com/](https://arcade.makecode.com/)
-* klicke auf **Neues Projekt**
-* klicke auf **Erweiterungen** unter dem Zahnrad-Menü
-* nach **https://github.com/hackbert301009/spiel_heinz** suchen und importieren
+Geschosse mit goldenem Rand kannst du parieren, roten musst du ausweichen.
 
-## Dieses Projekt bearbeiten
+## Aufbau
 
-Um dieses Repository in MakeCode zu bearbeiten.
+Webseite und Spiel sind reines HTML, CSS und JavaScript, ohne Build-Schritt und ohne Abhängigkeiten.
 
-* öffne [https://arcade.makecode.com/](https://arcade.makecode.com/)
-* klicke auf **Importieren** und dann auf **Importiere URL**
-* füge **https://github.com/hackbert301009/spiel_heinz** ein und klicke auf Importieren
+| Pfad | Inhalt |
+| --- | --- |
+| `index.html`, `css/`, `js/main.js` | Webseite, Menüs, Spielstand |
+| `js/engine.js` | Spielschleife, Figuren, Dialoge, Geschosse, HUD |
+| `js/chapters/` | die fünf Kapitel |
+| `js/art.js`, `js/data.js` | Grafik; `data.js` enthält die Originalbilder aus `main.ts` |
+| `js/audio.js` | Musik und Töne, live per Web Audio erzeugt |
+| `js/input.js` | Tastatur, Touch und Gamepad |
+| `main.py`, `main.ts`, `pxt.json`, … | das ursprüngliche MakeCode-Arcade-Projekt |
+
+Lokal starten (ES-Module brauchen einen Webserver):
+
+```sh
+python3 -m http.server 8000
+```
+
+Danach <http://localhost:8000> öffnen.
+
+## Das Original in MakeCode
+
+Das ursprüngliche Spiel lässt sich weiterhin in MakeCode Arcade bearbeiten:
+
+1. [arcade.makecode.com](https://arcade.makecode.com/) öffnen
+2. **Importieren** und dann **Importiere URL** wählen
+3. `https://github.com/hackbert301009/spiel_heinz` einfügen
+
+`disableTargetTemplateFiles` in `pxt.json` verhindert, dass MakeCode die Webseite beim Speichern überschreibt.
+
+## Hinweis
+
+Inoffizielles, nicht kommerzielles Fanprojekt. Keine Verbindung zu Heinz Strunk oder seinem Verlag. Die Schriften Jersey 15 und Atkinson Hyperlegible stehen unter der SIL Open Font License (siehe `fonts/`).
 
 #### Metadaten (verwendet für Suche, Rendering)
 

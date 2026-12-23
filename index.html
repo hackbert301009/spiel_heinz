@@ -1,187 +1,245 @@
----
-# this is an empty front matter
----
 <!DOCTYPE html>
-<html>
-
+<html lang="de">
 <head>
-    <meta charset="utf-8">
-    <title>{{ site.github.project_title }}</title>
-    <meta name="description" content="{{ site.github.project_tagline }}" />
-    <meta name="author" content="{{ site.github.owner_name }}">
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:site" content="/" />
-    <meta name="twitter:title" content="{{ site.github.project_tagline }}" />
-    <meta name="twitter:description" content="{{ site.github.project_tagline }}" />
-    <meta name="twitter:image" content="./icon.png" />
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="{{ site.github.project_title }}">
-    <meta name="apple-mobile-web-app-status-bar-style" content="translucent-black">
-    <meta name="format-detection" content="telephone=no">
-    <meta name="application-name" content="{{ site.github.project_title }}">
-    <meta name="theme-color" content="#000">
-    <meta property="og:title" content="{{ site.github.project_title }}" />
-    <meta property="og:site_name" content="{{ site.github.project_title }}" />
-    <meta property="og:description" content="{{ site.github.project_tagline }}" />
-    <meta property="og:image" content="./icon.png" />
-    <link rel="apple-touch-icon" href="./icon.png">
-    <link rel="icon" type="image/png" href="./icon.png">
-    <link rel="shortcut icon" href="./icon.png">
-    <script type="text/javascript" src="./assets/js/loader.js?v={{ site.github.build_revision }}"></script>
-    <script type="text/javascript" src="./assets/js/custom.js?v={{ site.github.build_revision }}"></script>
-    <style>
-        body {
-            background: black;
-            color: white;
-            font-family: monospace;
-            overflow: hidden;
-            font-size: 14pt;
-        }
-
-        .embed {
-            background: transparent;
-        }
-
-        iframe {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: calc(100% - 1.5em);
-            border: none;
-        }
-
-        .nofooter iframe {
-            height: 100%;
-        }
-
-        footer {
-            color: grey;
-            position: absolute;
-            bottom: 0;
-            width: 100%;
-            left: 0;
-            z-index: 100;
-            text-align: center;
-            font-size: 1em;
-            margin-bottom: 0.25em;
-        }
-
-        footer a {
-            color: grey;
-        }
-
-        .embed footer,
-        .embed footer a {
-            color: black;
-        }
-
-        #fullscreen {
-            position: absolute;
-            right: 0.25rem;
-            bottom: 0;
-            cursor: pointer;
-        }
-        .lds-ripple {
-            width: 80px;
-            height: 80px;
-            margin: auto;
-            position: absolute;
-            margin: auto;
-            top: 0;
-            right: 0;
-            bottom: 0;
-            left: 0;
-            z-index: -1;
-        }
-
-        .lds-ripple div {
-            position: absolute;
-            border: 4px solid #fff;
-            opacity: 1;
-            border-radius: 50%;
-            animation: lds-ripple 1s cubic-bezier(0, 0.2, 0.8, 1) infinite;
-        }
-
-        .lds-ripple div:nth-child(2) {
-            animation-delay: -0.5s;
-        }
-
-        @keyframes lds-ripple {
-            0% {
-                top: 36px;
-                left: 36px;
-                width: 0;
-                height: 0;
-                opacity: 1;
-            }
-
-            100% {
-                top: 0px;
-                left: 0px;
-                width: 72px;
-                height: 72px;
-                opacity: 0;
-            }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Heinz Strunk Simulator: ein Pixelspiel in fünf Kapiteln</title>
+<meta name="description" content="Repariere einen PC, pariere Maulwürfe, fahr nach Ransbach und stell dich dem Goldständer. Ein kleines, kostenloses Pixelspiel direkt im Browser.">
+<meta name="theme-color" content="#1d1428">
+<link rel="canonical" href="https://hackbert301009.github.io/spiel_heinz/">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:site_name" content="Heinz Strunk Simulator">
+<meta property="og:title" content="Heinz Strunk Simulator">
+<meta property="og:description" content="Fünf Kapitel über einen kaputten PC, eine Ente und das Parieren. Kostenlos im Browser spielen.">
+<meta property="og:url" content="https://hackbert301009.github.io/spiel_heinz/">
+<meta property="og:image" content="https://hackbert301009.github.io/spiel_heinz/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pixelwiese vor einer Stadt mit Held, Ente und Heinz, darüber der Titel Heinz Strunk Simulator">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/jersey-15-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/main.js"></script>
 </head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
 
-<body id="root">
-    <div id="loader" class="lds-ripple">
-        <div></div>
-        <div></div>
-        <svg xmlns="http://www.w3.org/2000/svg" version="1.1" x="0" y="0" viewBox="0 0 32 32" xml:space="preserve"
-            id="svg2">
-            <style type="text/css" id="style4"></style>
-            <g id="g4212" transform="matrix(.79626 0 0 .79626 -68.322 9.868)">
-                <path
-                    d="M105.989-5.487v.01a1.91 1.91 0 00-1.613 1.83c0 .779.417 1.119.417 1.15.413.435.238.913-.589.874 0 0-3.009.015-3.066 0a.724.724 0 00-.53.696v9.894c-.001.39.314.705.705.705h9.848c.39 0 .705-.314.705-.705V5.475c-.126-.423-.489-.463-.827-.141-.032 0-.369.417-1.147.417-.93-.03-1.69-.72-1.83-1.616h-.013a6.771 6.771 0 010-.494h.012c.142-.897.9-1.587 1.83-1.616.78 0 1.116.417 1.148.417.329.313.695.238.827-.138V-.927a.72.72 0 00-.527-.696c-.057.015-3.07 0-3.07 0-.74.06-.998-.44-.585-.874 0-.031.417-.371.417-1.15-.029-.93-.72-1.69-1.616-1.83v-.01a6.241 6.241 0 00-.496 0z"
-                    id="path167" fill="#fff" fill-opacity="1" stroke-width="1.57" />
-                <path
-                    d="M98.633-7.18c-.917 0-1.624.252-2.158.774-.534.521-.802 1.208-.822 2.094a552.379 552.379 0 01-.062 2.732c-.02.776-.081 1.354-.187 1.766-.118.46-.331.853-.637 1.168-.272.28-.684.587-1.254.938-.255.156-.368.387-.368.748 0 .351.077.481.11.521.12.145.32.3.592.463.376.226.702.494.972.795.3.334.518.786.662 1.38.052.213.112.882.172 4.228.006.566.138 1.07.39 1.502.25.431.584.753 1.02.984.443.235.971.356 1.57.356.974 0 1.055-.377 1.055-.764 0-.266-.054-.465-.157-.591a.501.501 0 00-.334-.2c-.374-.042-.66-.103-.87-.187a1.29 1.29 0 01-.678-.622c-.127-.244-.206-.588-.242-1.049a22.82 22.82 0 01-.046-1.68c0-.707-.034-1.327-.099-1.846a4.868 4.868 0 00-.31-1.26 2.848 2.848 0 00-.52-.843 4.267 4.267 0 00-.874-.702l-.773-.485.773-.487c.502-.318.88-.657 1.128-1.012.244-.35.413-.783.503-1.282.099-.55.153-1.333.169-2.333 0-.713.014-1.247.042-1.625.032-.437.105-.774.221-1.027.147-.317.382-.548.68-.672.214-.086.506-.152.896-.205a.429.429 0 00.224-.089.622.622 0 00.178-.251 1.11 1.11 0 00.089-.451c0-.268-.07-.45-.215-.57-.175-.144-.456-.215-.84-.215z"
-                    id="path165" fill="#fff" fill-opacity="1" stroke-width="1.57" />
-                <path
-                    d="M113.887-7.182c-.974 0-1.055.377-1.055.763 0 .267.05.467.153.592.1.12.205.182.338.2.374.042.658.103.867.186.294.116.524.326.678.623.127.245.206.588.242 1.048.032.397.046.945.046 1.68 0 .708.034 1.328.098 1.846.06.49.166.917.31 1.264.138.332.313.616.521.843.22.239.511.473.871.699l.773.487-.77.488c-.502.317-.882.656-1.128 1.009-.244.35-.414.78-.503 1.278-.099.551-.154 1.338-.169 2.337 0 .712-.015 1.246-.043 1.625-.03.437-.1.77-.217 1.024a1.294 1.294 0 01-.68.674c-.214.087-.506.154-.896.206a.44.44 0 00-.227.089.64.64 0 00-.178.251c-.06.135-.086.282-.086.45 0 .268.066.45.212.571.174.144.458.218.843.218.917 0 1.62-.254 2.155-.776.534-.522.802-1.205.822-2.091.023-1.095.046-2.007.064-2.735.02-.777.079-1.355.184-1.766.12-.46.333-.854.638-1.168.273-.28.684-.587 1.254-.938.254-.157.368-.385.368-.746 0-.35-.077-.483-.11-.524-.119-.143-.316-.298-.589-.463a4.268 4.268 0 01-.975-.794c-.3-.334-.515-.784-.66-1.377-.051-.213-.114-.885-.174-4.23-.007-.568-.138-1.072-.39-1.503a2.524 2.524 0 00-1.02-.984c-.443-.235-.968-.356-1.567-.356z"
-                    id="path163" fill="#fff" fill-opacity="1" stroke-width="1.57" />
-            </g>
-            <path
-                d="M28.621 31.422c.224-.102.208 1.099.208-15.49 0-16.588.016-15.388-.208-15.49-.144-.065-24.6-.065-24.744 0-.223.102-.207-1.1-.206 15.498.001 12.58.01 15.259.052 15.334.112.203-.702.19 12.515.192 9.446.001 12.307-.01 12.383-.044zm-9.415-1.705c-.283-.11-.57-.4-.678-.687a1.216 1.216 0 011.131-1.655c.669 0 1.213.544 1.213 1.213 0 .853-.862 1.437-1.666 1.129zm-8.337-1.054v-.757H9.353v-1.668h1.516V24.723H12.536V26.238h1.516v1.668h-1.516V29.42H10.869zm10.99-1.22c-.284-.109-.57-.399-.678-.686a1.204 1.204 0 01.276-1.298c.762-.762 2.067-.222 2.067.855 0 .854-.862 1.438-1.666 1.13zM4.765 23.475l-.111-.11V1.377l.11-.111.111-.11h22.746l.11.11.112.11V23.366l-.111.11-.11.111H4.875z"
-                id="path4210" fill="#fff" fill-opacity="1" />
-        </svg>
+<header class="bar">
+  <a class="home" href="#start" aria-label="Heinz Strunk Simulator, zum Anfang"><img src="img/favicon.png" alt="" width="32" height="32"><span>Heinz Strunk Simulator</span></a>
+  <nav aria-label="Hauptmenü">
+    <a href="#kapitel">Kapitel</a>
+    <a href="#figuren">Figuren</a>
+    <a href="#steuerung">Steuerung</a>
+    <a href="https://github.com/hackbert301009/spiel_heinz">GitHub</a>
+  </nav>
+</header>
+
+<main id="inhalt" tabindex="-1">
+  <section class="band hero" id="start" data-band="hero" aria-labelledby="titel">
+    <div class="intro">
+      <h1 id="titel">Heinz Strunk <span>Simulator</span></h1>
+      <p class="lead">Ein kaputter PC, eine Ente und die hohe Kunst des Parierens.</p>
+      <div class="go">
+        <button class="btn big" id="play-now" type="button">Spiel starten</button>
+        <a class="btn quiet" href="#kapitel">Kapitel ansehen</a>
+      </div>
+      <p class="notice" id="notice" role="alert" hidden></p>
+      <noscript><p class="notice">Zum Spielen muss JavaScript eingeschaltet sein.</p></noscript>
     </div>
-    <iframe id="simframe" allowfullscreen="allowfullscreen"
-        sandbox="allow-popups allow-forms allow-scripts allow-same-origin">
-    </iframe>
-    <footer id="footer">
-        <a target="blank" rel="nofollow noopener" href="https://{{ site.github.owner_name }}.github.io/{{ site.github.repository_name }}/README">Manual</a>
-        <a target="blank" rel="nofollow noopener" href="https://arcade.makecode.com/#pub:github:{{ site.github.owner_name }}/{{ site.github.repository_name }}">Edit</a>
-        <a target="blank" rel="nofollow noopener" href="https://github.com/{{ site.github.owner_name }}/{{ site.github.repository_name }}">GitHub</a>
-        <span id="version"></span>
-        <div id="fullscreen">⇲</div>
-    </footer>
-    <script type="text/javascript">
-        makeCodeRun({ js: "./assets/js/binary.js?v={{ site.github.build_revision }}" });
+    <button id="duck" type="button" aria-label="Ente anstupsen"><span class="bubble" aria-hidden="true">Quak!</span></button>
+  </section>
 
-        if (window.location && window.location.search) {
-            var noFooter = /nofooter=1/i.test(window.location.search);
-            var embed = /embed=1/i.test(window.location.search);
-            var root = document.querySelector("#root");
+  <section class="band chapter is-pc" data-band="pc" aria-labelledby="kapitel">
+    <div class="side">
+      <h2 class="loud" id="kapitel">Fünf Kapitel</h2>
+      <article class="panel box" data-chapter="0">
+        <p class="tag">Kapitel 1</p>
+        <h3 id="k1">Der PC</h3>
+        <p class="text">Ein Rechner steht auf der Wiese und will sein Laufwerk neu definiert haben. Die Anleitung liegt in der Geldkassette. Nicht schnöckern!</p>
+        <div class="state"></div>
+      </article>
+    </div>
+  </section>
 
-            if (noFooter) {
-                var footer = document.querySelector("#footer");
-                if (root)
-                    root.className += " nofooter";
-                if (footer)
-                    footer.remove();
-            }
+  <section class="band chapter is-garden" data-band="garden" aria-labelledby="k2">
+    <div class="side">
+      <article class="panel box" data-chapter="1">
+        <p class="tag">Kapitel 2</p>
+        <h3 id="k2">Heinz im Garten</h3>
+        <p class="text">Heinz bringt den Maulwurfshügeln das Parieren bei. Die Maulwürfe werfen mit Erde, du wirfst sie zurück.</p>
+        <div class="state"></div>
+      </article>
+    </div>
+  </section>
 
-            if (embed && root) {
-                root.className += " embed";
-            }
-        }
-    </script>
+  <section class="band chapter is-road" data-band="road" aria-labelledby="k3">
+    <div class="side">
+      <article class="panel box" data-chapter="2">
+        <p class="tag">Kapitel 3</p>
+        <h3 id="k3">Nach Ransbach</h3>
+        <p class="text">Mit dem Auto in den Sonnenuntergang. Schlaglöcher, Igel, Schleicher auf der linken Spur. Zum Glück gibt es die Hupe.</p>
+        <div class="state"></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="band chapter is-stage" data-band="stage" aria-labelledby="k4">
+    <div class="side">
+      <article class="panel box" data-chapter="3">
+        <p class="tag">Kapitel 4</p>
+        <h3 id="k4">Der Koffer</h3>
+        <p class="text">Der Goldständer liebt Gold und bewacht einen Koffer mit einem sehr musikalischen Schloss.</p>
+        <div class="state"></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="band chapter is-moon" data-band="moon" aria-labelledby="k5">
+    <div class="side">
+      <article class="panel box" data-chapter="4">
+        <p class="tag">Kapitel 5</p>
+        <h3 id="k5">Das Finale</h3>
+        <p class="text">Erst muss die Mauer weg, dann warten Heinz und der Goldständer. Immer feste drauf.</p>
+        <div class="state"></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="figures" aria-labelledby="figuren">
+    <h2 class="loud" id="figuren">Wer hier mitspielt</h2>
+    <ul>
+      <li data-figure="hero">
+        <div>
+          <blockquote>Heinz, wie funktioniert das?</blockquote>
+          <h3>Held</h3>
+        </div>
+      </li>
+      <li data-figure="duck">
+        <div>
+          <blockquote>Quak!</blockquote>
+          <h3>Ente</h3>
+        </div>
+      </li>
+      <li data-figure="cig">
+        <div>
+          <blockquote>In der Geldkassette steht die Anleitung.</blockquote>
+          <h3>Hilfskippchen</h3>
+        </div>
+      </li>
+      <li data-figure="box">
+        <div>
+          <blockquote>Nicht schnöckern, frag Heinz, wie es geht.</blockquote>
+          <h3>Geldkassette</h3>
+        </div>
+      </li>
+      <li data-figure="heinz">
+        <div>
+          <blockquote>Drück das Knöpsche A.</blockquote>
+          <h3>Heinz</h3>
+        </div>
+      </li>
+      <li data-figure="gaby">
+        <div>
+          <blockquote>Hau ab!</blockquote>
+          <h3>Gaby</h3>
+        </div>
+      </li>
+      <li data-figure="boy">
+        <div>
+          <blockquote>Ja, verfaxx dich!</blockquote>
+          <h3>Der Junge</h3>
+        </div>
+      </li>
+      <li data-figure="gold">
+        <div>
+          <blockquote>Ich liebe Gold, öffne den Koffer mit B.</blockquote>
+          <h3>Goldständer</h3>
+        </div>
+      </li>
+      <li data-figure="zonie">
+        <div>
+          <blockquote>Hier wird nischt fallen.</blockquote>
+          <h3>Mauerwächter</h3>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <section class="controls" aria-labelledby="steuerung">
+    <h2 class="loud" id="steuerung">Steuerung</h2>
+    <div class="ways">
+      <div>
+        <h3>Tastatur</h3>
+        <dl>
+          <div><dt><span class="arrows"><kbd aria-label="Pfeil hoch">↑</kbd><kbd aria-label="Pfeil links">←</kbd><kbd aria-label="Pfeil runter">↓</kbd><kbd aria-label="Pfeil rechts">→</kbd></span></dt><dd>Laufen, auch mit <span class="wasd"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span></dd></div>
+          <div><dt><kbd class="space">Leertaste</kbd></dt><dd>A: schlagen, parieren, weiter</dd></div>
+          <div><dt><kbd>B</kbd></dt><dd>B: Hupe und Koffer</dd></div>
+          <div><dt><kbd>Esc</kbd> <kbd>P</kbd></dt><dd>Pause</dd></div>
+        </dl>
+      </div>
+      <div>
+        <h3>Handy und Tablet</h3>
+        <div class="mini-pad" aria-hidden="true"><svg viewBox="0 0 48 48" shape-rendering="crispEdges"><use href="#cross"/></svg><i class="b">B</i><i class="a">A</i></div>
+        <p>Steuerkreuz links, A und B rechts. Hochkant liegen die Knöpfe unter dem Bild, quer daneben.</p>
+      </div>
+      <div>
+        <h3>Gamepad</h3>
+        <p>Stick oder Steuerkreuz zum Laufen, A und B wie beschriftet, Start für die Pause. Anstecken, Knopf drücken, fertig.</p>
+      </div>
+    </div>
+    <div class="rules">
+      <h3>Goldener Rand = parieren, Rot = ausweichen</h3>
+      <figure>
+        <div class="screen" data-band="parry"></div>
+        <figcaption><b>Goldener Rand.</b> Im richtigen Moment A drücken, dann fliegt es zurück. Ganz knapp heißt: perfekt.</figcaption>
+      </figure>
+      <figure>
+        <div class="screen" data-band="dodge"></div>
+        <figcaption><b>Rot.</b> Da hilft kein Schwert. Geh aus dem Weg.</figcaption>
+      </figure>
+    </div>
+  </section>
+</main>
+
+<footer class="band foot" data-band="outro">
+  <div class="last">
+    <p class="bye">Schön, dass du da warst.</p>
+    <ul>
+      <li><a href="https://github.com/hackbert301009/spiel_heinz">Quelltext auf GitHub</a></li>
+      <li><a href="https://arcade.makecode.com/#pub:github:hackbert301009/spiel_heinz">Das Original in MakeCode</a></li>
+    </ul>
+    <p>Inoffizielles, nicht kommerzielles Fanprojekt. Keine Verbindung zu Heinz Strunk oder seinem Verlag.</p>
+    <p>Schriften: <a href="fonts/LICENSE-jersey-15.txt">Jersey 15</a> und <a href="fonts/LICENSE-atkinson-hyperlegible.txt">Atkinson Hyperlegible</a>, beide unter der SIL Open Font License.</p>
+  </div>
+</footer>
+
+<div id="play" role="dialog" aria-modal="true" aria-label="Heinz Strunk Simulator, Spiel" hidden>
+  <div class="stage" tabindex="-1">
+    <canvas id="screen" role="img" aria-label="Spielbild"></canvas>
+    <div class="crt" hidden></div>
+    <div class="talk" id="dialog" hidden>
+      <canvas aria-hidden="true"></canvas>
+      <b data-name></b>
+      <div class="words"><p data-text></p><p class="ghost" aria-hidden="true"></p></div>
+    </div>
+    <p class="sr" id="spoken" aria-live="polite"></p>
+  </div>
+  <div class="tools">
+    <button type="button" id="pause" aria-label="Pause"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg></button>
+    <button type="button" id="full" aria-label="Vollbild"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 1h4v2H3v2H1zM7 1h4v4H9V3H7zM1 7h2v2h2v2H1zM9 7h2v4H7V9h2z"/></svg></button>
+  </div>
+  <div class="touch" aria-hidden="true">
+    <div class="pad" id="pad"><svg viewBox="0 0 48 48" shape-rendering="crispEdges"><defs><g id="cross">
+      <path class="edge" d="M15 1h18v14h14v18H33v14H15V33H1V15h14z"/><path class="face" d="M17 3h14v14h14v14H31v14H17V31H3V17h14z"/>
+      <path class="up" d="M23 6h2v2h2v2h2v2H19v-2h2V8h2z"/><path class="down" d="M19 36h10v2h-2v2h-2v2h-2v-2h-2v-2h-2z"/>
+      <path class="left" d="M6 23h2v-2h2v-2h2v10h-2v-2H8v-2H6z"/><path class="right" d="M36 19h2v2h2v2h2v2h-2v2h-2v2h-2z"/>
+    </g></defs><use href="#cross"/></svg></div>
+    <div class="ab"><div class="b" id="btn-b">B</div><div class="a" id="btn-a">A</div></div>
+  </div>
+  <div class="sheet" id="sheet" hidden></div>
+</div>
 </body>
-
 </html>
