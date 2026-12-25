@@ -273,8 +273,10 @@ dd kbd { min-width: 28px; height: 30px; padding: 0 6px 4px; font-size: 20px; }
 }
 /* Handy quer: halb durchsichtig, wo sie ins Bild ragen */
 @media (min-aspect-ratio: 16 / 9) {
-  .with-touch .pad, .with-touch .ab div { opacity: .5; }
-  .with-touch .pad:is(.up, .down, .left, .right), .with-touch .ab .on { opacity: .85; }
+  #play.with-touch { --side: calc(max(var(--l), var(--r)) + clamp(60px, 13vw, 116px)); }
+  .pad { --d: clamp(128px, 36dvh, 176px); }
+  .with-touch .pad, .with-touch .ab div { opacity: .8; }
+  .with-touch .pad:is(.up, .down, .left, .right), .with-touch .ab .on { opacity: 1; }
   .pad { left: calc(var(--l) + 2px); }
   .with-touch .ab .b { right: calc(var(--r) + 100px); }
   .with-touch .ab .a { right: calc(var(--r) + 6px); }
