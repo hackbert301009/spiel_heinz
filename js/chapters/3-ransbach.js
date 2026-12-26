@@ -216,6 +216,10 @@ export default class Ransbach extends Chapter {
     yield 0.3;
   }
 
+  // Stellschrauben, die der Bonusmodus überschreibt
+  get dusk() { return clamp(this.cam / DIST, 0, 1); } // 0 Abendrot, 1 fast Nacht
+  cruise() { return lerp(V0, V1, this.dusk); }
+
   // ---- Strecke ----
   /** Verkehr, der noch vor dem Auto fährt. */
   traffic() { return this.things.filter((a) => a.kind === 'car' && !a.leaving && a.x > this.car.x - 34); }
@@ -268,7 +272,6 @@ export default class Ransbach extends Chapter {
   }
   /** Wie drop(), aber die Gesamtzahl steht schon fest. */
   coin(kind, x, y) { this.pickups.push({ kind, x, y: y - 2, t: x * 0.03 }); }
-  cruise() { return lerp(V0, V1, clamp(this.cam / DIST, 0, 1)); }
 
   honk() {
     const { car, game } = this;
@@ -421,7 +424,7 @@ export default class Ransbach extends Chapter {
   paint(g) {
     const cam = Math.round(this.cam);
     drawVerge(g, -200, 226, cam, 'left');
-    drawVerge(g, DIST + W + 46, DIST + W + 900, cam, 'right');
+    if (!this.endless) drawVerge(g, DIST + W + 46, DIST + W + 900, cam, 'right');
     // Laternen und Schilder hinter der Leitplanke
     for (let x = Math.floor((cam - 40) / 210) * 210 + 120; x < cam + W + 40; x += 210) {
       g.fillStyle = '#35294d'; g.fillRect(x, 16, 2, 25); g.fillRect(x, 15, 11, 2);
@@ -448,7 +451,7 @@ export default class Ransbach extends Chapter {
   /** Scheinwerferkegel, zum Rand hin gerastert. */
   beam(g, a) {
     if (a.spin > 0 || a.z > 2) return;
-    const x = Math.round(a.x) + 14, y = Math.round(a.y) - 7, k = 0.1 + 0.14 * clamp(this.cam / DIST, 0, 1);
+    const x = Math.round(a.x) + 14, y = Math.round(a.y) - 7, k = 0.1 + 0.14 * this.dusk;
     for (let i = 0; i < 48; i++) {
       if (i % 12 === 0) g.fillStyle = `rgba(255,240,170,${k * (1 - i / 60)})`;
       const h = 2 + i * 0.2;
@@ -468,9 +471,9 @@ export default class Ransbach extends Chapter {
   }
 
   paintOver(g) {
-    const p = clamp(this.cam / DIST, 0, 1), cam = Math.round(this.cam);
+    const cam = Math.round(this.cam);
     // Es wird langsam Abend.
-    g.fillStyle = `rgba(38,20,78,${0.17 * p})`; g.fillRect(0, 0, W, H);
+    g.fillStyle = `rgba(38,20,78,${0.17 * this.dusk})`; g.fillRect(0, 0, W, H);
     // Fahrtwind
     if (this.speed > 125 && !this.game.calm) {
       const n = Math.round((this.speed - 115) / 7);
@@ -489,21 +492,22 @@ export default class Ransbach extends Chapter {
       for (let a = -0.62; a <= 0.62; a += 1.1 / rad) g.fillRect(Math.round(c.x - cam + 8 + Math.cos(a) * rad), Math.round(c.y - 10 + Math.sin(a) * rad * 0.8), 2, 2);
     }
     if (this.flashT > 0) { g.fillStyle = `rgba(255,255,255,${this.flashT * 2.4})`; g.fillRect(0, 0, W, H); }
-    // Fortschritt
-    if (this.fighting) {
-      const x0 = 80, w = 74, x = x0 + Math.round(w * p);
-      g.fillStyle = INK; g.fillRect(x0 - 2, 9, w + 4, 6);
-      g.fillStyle = '#4b3a5c'; g.fillRect(x0 - 1, 10, w + 2, 4);
-      g.fillStyle = PAL[4]; g.fillRect(x0 - 1, 10, x - x0 + 1, 4);
-      g.fillStyle = PAL[5]; g.fillRect(x0 - 1, 10, x - x0 + 1, 2);
-      blit(g, IMG.car, x, 18, { flip: true });
-    }
+    if (this.fighting) this.progress(g);
+  }
+  progress(g) {
+    const x0 = 80, w = 74, x = x0 + Math.round(w * clamp(this.cam / DIST, 0, 1));
+    g.fillStyle = INK; g.fillRect(x0 - 2, 9, w + 4, 6);
+    g.fillStyle = '#4b3a5c'; g.fillRect(x0 - 1, 10, w + 2, 4);
+    g.fillStyle = PAL[4]; g.fillRect(x0 - 1, 10, x - x0 + 1, 4);
+    g.fillStyle = PAL[5]; g.fillRect(x0 - 1, 10, x - x0 + 1, 2);
+    blit(g, IMG.car, x, 18, { flip: true });
   }
 
+  hud() { this.game.text('Ransbach', 167, 11.5, { size: 7, align: 'left', color: '#ffe98a' }); }
   overlay() {
     const { game, cam } = this;
-    for (const p of this.props) if (p.km && p.x > cam - 60 && p.x < cam + W + 60) game.text(`Ransbach ${p.km} km`, p.x - cam, 27.4, { size: 7, color: INK, outline: null });
-    if (this.fighting && !game.dialog.active) game.text('Ransbach', 167, 11.5, { size: 7, align: 'left', color: '#ffe98a' });
+    for (const p of this.props) if (!p.blitz && p.x > cam - 60 && p.x < cam + W + 60) game.text(p.text ?? `Ransbach ${p.km} km`, p.x - cam, 27.4, { size: 7, color: INK, outline: null });
+    if (this.fighting && !game.dialog.active) this.hud();
     if (this.end) {
       const x = this.end + 192 - cam;
       game.text('Ransbach', x, 90, { size: 14.5, color: INK, outline: null });
