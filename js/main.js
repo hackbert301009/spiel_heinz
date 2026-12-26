@@ -26,19 +26,26 @@ function el(tag, kids = [], props = {}) {
 // ---- Fortschritt ----
 const KEY = 'heinz-v1';
 const progress = { unlocked: 0, best: {}, music: true, sfx: true, crt: false, still: false, endless: null, drive: null };
-try {
-  const raw = JSON.parse(localStorage.getItem(KEY)) ?? {};
-  if (Number.isInteger(raw.unlocked)) progress.unlocked = Math.max(0, Math.min(COUNT - 1, raw.unlocked));
-  for (const k of ['music', 'sfx', 'crt', 'still']) if (typeof raw[k] === 'boolean') progress[k] = raw[k];
+/** Liest den Spielstand. Kaputte oder fehlende Werte zählen als nicht gespielt. */
+function load() {
+  let raw = {};
+  try { raw = JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { /* privater Modus oder kaputte Daten: dann eben von vorn */ }
+  progress.unlocked = Number.isInteger(raw.unlocked) ? Math.max(0, Math.min(COUNT - 1, raw.unlocked)) : 0;
   for (const { key, unit } of BONUS) {
     const r = raw[key];
-    if (isNum(r?.[unit]) && isNum(r.score)) progress[key] = { [unit]: Math.round(r[unit]), score: Math.round(r.score) };
+    progress[key] = isNum(r?.[unit]) && isNum(r.score) ? { [unit]: Math.round(r[unit]), score: Math.round(r.score) } : null;
   }
+  progress.best = {};
   for (let i = 0; i < COUNT; i++) {
     const b = raw.best?.[i];
     if (b && isNum(b.score) && isNum(b.stars) && isNum(b.time)) progress.best[i] = { score: Math.round(b.score), stars: Math.min(3, Math.round(b.stars)), time: b.time };
   }
-} catch { /* privater Modus oder kaputte Daten: dann eben von vorn */ }
+  return raw;
+}
+const saved = load();
+for (const k of ['music', 'sfx', 'crt', 'still']) if (typeof saved[k] === 'boolean') progress[k] = saved[k];
+// In einem anderen Tab gespielt: Stand übernehmen, statt ihn später zu überschreiben.
+addEventListener('storage', (e) => { if (e.key === KEY || e.key === null) { load(); showProgress(); } });
 function save() { try { localStorage.setItem(KEY, JSON.stringify(progress)); } catch { /* egal */ } }
 
 const time = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -53,15 +60,15 @@ function stars(n, size) {
 
 function showProgress() {
   const next = nextChapter(), started = progress.unlocked > 0 || progress.best[0];
-  $('#play-now').textContent = started && !progress.best[COUNT - 1] ? `Weiterspielen: Kapitel ${next + 1}` : started ? 'Nochmal von vorn' : 'Spiel starten';
+  $('#play-now').textContent = started && !progress.best[COUNT - 1] ? `Weiterspielen: Kapitel ${next + 1}` : started ? 'Noch mal von vorn' : 'Spiel starten';
   document.querySelectorAll('[data-chapter]').forEach((panel) => {
     const i = +panel.dataset.chapter, best = progress.best[i], state = $('.state', panel);
     if (i > progress.unlocked) {
       state.replaceChildren(el('p.locked', [spriteEl(ICON.lock, 2), `Erst Kapitel ${i} schaffen`]));
       return;
     }
-    const play = el('button.btn', best ? 'Nochmal spielen' : 'Kapitel spielen', { type: 'button', onclick: () => start(i) });
-    play.setAttribute('aria-label', `Kapitel ${i + 1} ${best ? 'nochmal ' : ''}spielen`);
+    const play = el('button.btn', best ? 'Noch mal spielen' : 'Kapitel spielen', { type: 'button', onclick: () => start(i) });
+    play.setAttribute('aria-label', `Kapitel ${i + 1} ${best ? 'noch mal ' : ''}spielen`);
     state.replaceChildren(play);
     if (best) state.append(el('p.best', [stars(best.stars, 2), el('span', `Bestwert ${points(best.score)}`)]));
     const extra = BONUS.findIndex((b) => b.after === i);
@@ -136,7 +143,7 @@ async function start(index, checkpoint = 0) {
     return;
   }
   busy = false;
-  if (!game) build();
+  if (!game) build(); else keepRun();
   if (play.hidden) {
     opener = document.activeElement;
     play.hidden = false;
@@ -155,6 +162,7 @@ async function start(index, checkpoint = 0) {
 /** Zurück zur Webseite. fromHistory: der Browser ist schon zurückgegangen. */
 function close(fromHistory = false) {
   if (play.hidden) return;
+  keepRun();
   game.stop();
   input.enabled = false; input.clear();
   closeSheet();
@@ -164,7 +172,7 @@ function close(fromHistory = false) {
   page.forEach((e) => { e.inert = false; });
   site.paused = false;
   showProgress();
-  (opener?.isConnected ? opener : $(`[data-chapter="${game.index}"] .btn`) ?? $('#play-now')).focus({ preventScroll: true });
+  (opener?.isConnected ? opener : $(bonusOf(game.index) ? `[data-chapter="${bonusOf(game.index).after}"] .bonus .btn` : `[data-chapter="${game.index}"] .btn`) ?? $('#play-now')).focus({ preventScroll: true });
   if (!fromHistory && history.state?.play) { leaving = () => {}; history.back(); }
 }
 addEventListener('popstate', () => {
@@ -185,7 +193,9 @@ function resume() {
 
 // ---- Felder über dem Spiel ----
 let armed = false, armTimer = 0, padTimer = 0, onEsc = null;
+const behind = [stage, $('.tools', play)];
 function openSheet(kind, kids, esc = null) {
+  behind.forEach((e) => { e.inert = true; });
   game.paused = true;
   input.enabled = false; input.clear();
   armed = false; onEsc = esc;
@@ -202,7 +212,7 @@ function openSheet(kind, kids, esc = null) {
   heldPad = null;
   padTimer = requestAnimationFrame(pollPad);
 }
-function closeSheet() { sheet.hidden = true; sheet.replaceChildren(); clearTimeout(armTimer); cancelAnimationFrame(padTimer); }
+function closeSheet() { behind.forEach((e) => { e.inert = false; }); sheet.hidden = true; sheet.replaceChildren(); clearTimeout(armTimer); cancelAnimationFrame(padTimer); }
 const button = (text, onclick, cls = '') => el(`button.btn${cls}`, text, { type: 'button', onclick: () => { sound.sfx('click'); onclick(); } });
 
 // Wer noch auf A hämmert, soll nichts überspringen.
@@ -269,7 +279,7 @@ function pause() {
       button('Weiter', go),
       button(bonusOf(game.index) ? 'Von vorn anfangen' : 'Kapitel neu starten', () => start(game.index), '.quiet'),
       toggle('Musik', 'music', (on) => audio.setMusic(on)),
-      toggle('Ton', 'sfx', (on) => audio.setSfx(on)),
+      toggle('Geräusche', 'sfx', (on) => audio.setSfx(on)),
       toggle('Bildröhre', 'crt', setCrt),
       button('Zur Webseite', () => close(), '.quiet'),
     ],
@@ -303,18 +313,29 @@ function onFinish({ index, stats, time: secs, goals, stars: n }) {
     ],
     buttons: [
       last ? null : button('Nächstes Kapitel', () => start(index + 1)),
-      button('Nochmal', () => start(index), last ? '' : '.quiet'),
+      button('Noch mal', () => start(index), last ? '' : '.quiet'),
       button('Zur Webseite', () => close(), '.quiet'),
     ],
   });
   [...row.children].slice(0, n).forEach((c, i) => setTimeout(() => { if (c.isConnected) sound.sfx(`tone${i}`); }, 350 + i * 260));
 }
 
+/** Speichert den Lauf, wenn er besser ist als der Rekord. */
+function keepRecord({ key, unit, count }, scene) {
+  const n = count(scene), { score } = scene.stats, old = progress[key];
+  if (!(n > 0 && (!old || n > old[unit] || (n === old[unit] && score > old.score)))) return false;
+  progress[key] = { [unit]: n, score }; save();
+  return true;
+}
+/** Ein Bonuslauf zählt auch, wenn man ihn selbst beendet. */
+function keepRun() { if (!play.hidden && game?.scene && bonusOf(game.index)) keepRecord(bonusOf(game.index), game.scene); }
+addEventListener('pagehide', keepRun);
+
 /** Ende im Bonusmodus: kein Scheitern, sondern ein Ergebnis. */
-function onBonusEnd({ key, unit, count, name, extra }, scene) {
+function onBonusEnd(bonus, scene) {
+  const { key, unit, count, name, extra } = bonus;
   const n = count(scene), { stats, t } = scene, old = progress[key], [label, value] = extra(scene);
-  const record = n > 0 && (!old || n > old[unit] || (n === old[unit] && stats.score > old.score));
-  if (record) { progress[key] = { [unit]: n, score: stats.score }; save(); }
+  const record = keepRecord(bonus, scene);
   openSheet('lost', {
     title: name(n),
     body: [
@@ -325,7 +346,7 @@ function onBonusEnd({ key, unit, count, name, extra }, scene) {
       ]),
       record ? el('p.record', 'Neuer Rekord.') : old ? el('p.record', `Dein Rekord: ${name(old[unit])}`) : null,
     ],
-    buttons: [button('Nochmal', () => start(game.index)), button('Zur Webseite', () => close(), '.quiet')],
+    buttons: [button('Noch mal', () => start(game.index)), button('Zur Webseite', () => close(), '.quiet')],
   });
 }
 
@@ -335,7 +356,7 @@ function onGameOver() {
   openSheet('lost', {
     title: 'Das war nischt.',
     body: [],
-    buttons: [button('Nochmal', () => start(game.index, game.checkpoint ?? 0)), button('Zur Webseite', () => close(), '.quiet')],
+    buttons: [button('Noch mal', () => start(game.index, game.checkpoint ?? 0)), button('Zur Webseite', () => close(), '.quiet')],
   });
 }
 
