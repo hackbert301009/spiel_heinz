@@ -5,8 +5,8 @@ import { clamp, lerp, pick } from '../engine.js';
 
 const SIGNS = ['Ransbach 6 km', 'Ransbach 7 km', 'Umleitung', 'Ransbach 6 km', 'Gleich da', 'Ransbach 9 km', 'Fast da', 'Ransbach 6 km'];
 const SIGN_GAP = 1890;                // Abstand der Schilder, passend zu den Laternen
-const MILE = 500;                     // alle 500 Meter wird gefeiert
-const TOP = 16000;                    // ab hier (px) wird es nicht mehr schneller
+const MILE = 500;                     // alle 500 Meter wird gefeiert, ab 3000 gibt es nur noch jedes zweite Mal ein Herz
+const TOP = 16000;                    // bis hier (px) wird es zügig schwerer, danach nur noch langsam schneller
 const EASY = ['H', 'C', 'Hl', 'I', 'T', 'Ha', 'Cl'];
 const MID = ['TH', 'HC', 'Il', 'HH', 'Ta', 'CI', 'IH', 'TCl', 'Ca', 'BTH'];
 const HARD = ['TH', 'HC', 'TCl', 'CCH', 'HI', 'THl', 'CC', 'Ia', 'HHl', 'TI', 'BTC', 'HCa'];
@@ -22,7 +22,7 @@ export default class Fahrt extends Ransbach {
   get factor() { return Math.min(5, 1 + Math.floor(this.streak / 10)); }
   // Aus Abend wird Nacht und wieder Abend.
   get dusk() { return 1 - Math.cos((this.cam / 12000) * Math.PI); }
-  cruise() { return lerp(110, 225, this.level); }
+  cruise() { return lerp(110, 225, this.level) + 40 * clamp((this.cam - TOP) / 30000, 0, 1); }
 
   setup() {
     super.setup();
@@ -64,17 +64,16 @@ export default class Fahrt extends Ransbach {
     const miles = Math.floor(this.meters / MILE), { hero, game } = this;
     if (miles > this.miles) {
       this.miles = miles;
-      this.heart = hero.hp < hero.max;
+      this.heart = hero.hp < hero.max && (miles <= 6 || miles % 2 === 0);
       this.banner(`${(miles * MILE).toLocaleString('de-DE')} Meter!`, this.heart ? 'Dafür gibt es ein Herz' : 'Und immer noch nicht da', 1.6);
       game.audio.sfx('charge');
     }
   }
+  get coinValue() { return 50 * this.factor; }
   collect(p) {
+    if (p.kind === 'coin') this.streak++;
     super.collect(p);
-    if (p.kind !== 'coin') return;
-    this.streak++;
-    if (this.factor > 1) this.score(50 * (this.factor - 1));
-    if (this.streak % 10 === 0 && this.streak <= 40) this.game.audio.sfx('perfect');
+    if (p.kind === 'coin' && this.streak % 10 === 0 && this.streak <= 40) this.game.audio.sfx('perfect');
   }
   hurt(n) {
     const hit = super.hurt(n);
@@ -85,7 +84,7 @@ export default class Fahrt extends Ransbach {
   progress() {} // kein Ziel, kein Balken
   hud() {
     const { game } = this;
-    game.text(`${this.meters.toLocaleString('de-DE')} m`, W / 2, 11, { size: 11, color: '#ffffff' });
+    game.text(`${this.meters.toLocaleString('de-DE')} m`, W / 2, 10, { size: 11, color: '#ffffff' });
     if (this.factor > 1) game.text(`Serie ${this.streak}  ×${this.factor}`, W - 8, 10, { size: 9, align: 'right', color: '#ffd91f' });
   }
 }

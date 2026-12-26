@@ -25,6 +25,7 @@ export function scale2x(img) {
 let cars = null;
 const loadCars = () => (cars ??= { red: scale2x(IMG.car), traffic: [IMG.carBlue, IMG.carGreen, IMG.carCream].map(scale2x) });
 
+const START = 56;                     // Platz des Autos auf dem Bildschirm
 const LANES = [67, 91, 116, 139];     // Standlinie der Räder je Spur
 const ROAD = { y0: 61, y1: 141 };
 const V0 = 110, V1 = 190;             // Tempo am Anfang und am Ende (px/s)
@@ -81,7 +82,7 @@ class Car extends Hero {
   }
 }
 
-/** Alles, was im Weg ist. hw/hh: halbe Grundfläche für Zusammenstöße. */
+/** Alles, was im Weg ist. hw/hh: halbe Grundfläche für Zusammenstöße; hh so groß, dass man nicht zwischen zwei Spuren durchrollen kann. */
 class Thing extends Actor {
   constructor(kind, img, x, y, o) {
     super(img, x, y, { kind, bob: false, hw: 8, hh: 4, vx: 0, vy: 0, vz: 0, fly: false, hit: false, passed: false, spin: 0, spinMax: 0.8, ...o });
@@ -130,7 +131,7 @@ export default class Ransbach extends Chapter {
 
   setup() {
     this.game.audio.music('ransbach');
-    this.car = this.hero = this.add(new Car(this.checkpoint ? 56 : 112, 114));
+    this.car = this.hero = this.add(new Car(this.checkpoint ? START : 112, 114));
     this.duck = this.add(new Actor(IMG.duck, 0, 0, { bob: false, shadow: false, data: { free: true } }));
     this.stats.coinsMax = COINS;
     this.mode = 'park';                  // park | drive | brake | done
@@ -187,6 +188,7 @@ export default class Ransbach extends Chapter {
     for (let i = 0; i < 8; i++) this.smoke();
     yield 0.5;
     this.mode = 'drive'; this.locked = false; this.fighting = true;
+    this.ease = car.rel > START; // zurückfallen lassen, sonst fehlt vorne die Sicht
     this.banner('Auf nach Ransbach!', 'Ausweichen, hupen, ankommen');
     let at = 90;
     for (const [i, row] of PLAN.entries()) {
@@ -242,7 +244,7 @@ export default class Ransbach extends Chapter {
     this.next = null;
     const y = LANES[this.safe];
     if (mine !== null) {
-      this.put('car', pick(loadCars().traffic), x + 10, LANES[mine], { lane: mine, vx: this.cruise() * rnd(0.46, 0.54), hw: 14, hh: 5 });
+      this.put('car', pick(loadCars().traffic), x + 10, LANES[mine], { lane: mine, vx: this.cruise() * rnd(0.46, 0.54), hw: 14, hh: 8 });
       if (!this.warned) { this.warned = true; this.hintUntil = this.t + 4; }
     }
     const block = all.filter((l) => l !== this.safe && !busy.includes(l)).sort(() => Math.random() - 0.5);
@@ -251,11 +253,11 @@ export default class Ransbach extends Chapter {
     for (const c of row) {
       if (!'HCI'.includes(c) || !block.length) continue;
       const l = block.pop(), ly = LANES[l];
-      if (c === 'H') this.put('hole', IMG.clod, x + rnd(-8, 8), ly - 2, { hw: 11, hh: 4 });
-      if (c === 'C') for (const [dx, dy] of [[-9, 4], [0, -3], [9, 3]]) this.put('cone', IMG.cone, x + dx, ly + dy - 1, { hw: 4, hh: 3 });
+      if (c === 'H') this.put('hole', IMG.clod, x + rnd(-8, 8), ly - 2, { hw: 11, hh: 8 });
+      if (c === 'C') for (const [dx, dy] of [[-9, 4], [0, -3], [9, 3]]) this.put('cone', IMG.cone, x + dx, ly + dy - 1, { hw: 4, hh: 7 });
       if (c === 'I') {
         const dir = l > this.safe ? 1 : -1; // läuft von der freien Spur weg
-        this.put('hog', IMG.hedgehog, x, ly - dir * 6, { vy: dir * 7, vx: 3, hw: 6, hh: 3 });
+        this.put('hog', IMG.hedgehog, x, ly - dir * 6, { vy: dir * 7, vx: 3, hw: 6, hh: 7 });
       }
     }
     if (has('l')) for (let i = 0; i < LINE; i++) this.coin('coin', x - 28 + i * 14, y);
@@ -286,17 +288,12 @@ export default class Ransbach extends Chapter {
       if (a.kind === 'hog' && !a.run && dy < 34) {
         a.run = true; a.vy = (a.y >= car.y ? 1 : -1) * 78; a.vx = 26; a.vz = 60; a.shout(pick(['Ja doch!', 'Hetz nicht!', 'Huch!']), 0.9);
       }
-      if (a.kind === 'car' && dy < 19 && !a.leaving) this.swerve(a);
+      if (a.kind === 'car' && dy < 19 && !a.leaving) this.hurry(a);
     }
   }
-  /** Auto weicht in eine freie Spur aus; gibt es keine, gibt es Gas. */
-  swerve(a) {
-    const open = [0, 1, 2, 3].filter((l) => l !== a.lane && Math.abs(l - a.lane) <= 2 && Math.abs(LANES[l] - this.car.y) > 17
-      && !this.things.some((o) => o !== a && !o.fly && !o.run && Math.abs(o.y - LANES[l]) < 14 && o.x > a.x - 34 && (o.kind !== 'car' || o.x < a.x + 60)));
-    // Lieber nah, aber nicht auf die Münzen.
-    const cost = (l) => Math.abs(l - a.lane) + (this.pickups.some((p) => p.x > a.x - 60 && Math.abs(p.y - LANES[l]) < 14) ? 3 : 0);
-    open.sort((p, q) => cost(p) - cost(q));
-    if (open.length) a.lane = open[0]; else { a.leaving = true; a.vx = Math.max(a.vx, this.speed) + 90; }
+  /** Der Schleicher gibt Gas. Er wechselt nicht die Spur, sonst nähme er oft die einzige freie. */
+  hurry(a) {
+    a.leaving = true; a.vx = Math.max(a.vx, this.speed) + 90;
     a.sy = 0.88;
     a.shout(pick(['Ist ja gut!', 'Drängler!', 'Ja, ja!', 'Frechheit!', 'Ich fahre 80!']), 1.1);
   }
@@ -330,7 +327,8 @@ export default class Ransbach extends Chapter {
   }
 
   tick(dt) {
-    const { car, duck, game } = this;
+    const { car, duck, game } = this, before = this.cam;
+    if (this.ease) { car.rel = Math.max(START, car.rel - 60 * dt); this.ease = car.rel > START && this.mode === 'drive'; }
     if (this.mode === 'drive') {
       const want = this.cruise();
       this.speed = Math.min(want, this.speed + dt * (car.spin > 0 ? 40 : 120));
@@ -345,6 +343,7 @@ export default class Ransbach extends Chapter {
       if (this.cam >= this.end) { this.mode = 'done'; this.speed = 0; }
     }
     if (this.mode !== 'park') car.x = this.cam + car.rel;
+    for (const f of game.floats) f.x += this.cam - before; // Schrift fährt mit, sonst staut sie sich am Rand
 
     // Ente auf dem Dach
     if (this.riding) {
@@ -381,7 +380,6 @@ export default class Ransbach extends Chapter {
     for (const p of this.props) if (p.blitz && !p.done && car.x > p.x - 12) {
       p.done = true; this.flashT = game.calm ? 0 : 0.22; game.audio.sfx('click');
       game.float('Bitte lächeln!', p.x + 24, 34, '#ffffff');
-      duck.shout('Quak!', 0.9);
     }
     this.objective = this.hintUntil > this.t && !this.locked ? `Schleicher voraus! ${game.key('a')}: Hupe` : '';
   }
@@ -410,6 +408,17 @@ export default class Ransbach extends Chapter {
     }
   }
 
+  get coinValue() { return 50; }
+  /** Münzen einer Reihe zählen in einer Zahl neben dem Auto hoch. */
+  collect(p) {
+    if (p.kind !== 'coin') { super.collect(p); return; }
+    const { car, game } = this, n = this.coinValue;
+    this.stats.coins++; this.score(n);
+    game.audio.sfx('coin'); game.burst(p.x, p.y - 6, 6, [PAL[5], '#ffffff']);
+    if (!game.floats.includes(this.sum)) { this.sum = { n: 0, color: '#ffd91f' }; game.floats.push(this.sum); }
+    this.sum.n += n;
+    Object.assign(this.sum, { text: `+${this.sum.n}`, x: car.x + 32, y: car.y - 12, life: 0.9 });
+  }
   stepPickups(dt) {
     const c = this.car;
     this.pickups = this.pickups.filter((p) => {
@@ -504,16 +513,17 @@ export default class Ransbach extends Chapter {
   }
 
   hud() { this.game.text('Ransbach', 167, 11.5, { size: 7, align: 'left', color: '#ffe98a' }); }
-  overlay() {
+  labels() {
     const { game, cam } = this;
     for (const p of this.props) if (!p.blitz && p.x > cam - 60 && p.x < cam + W + 60) game.text(p.text ?? `Ransbach ${p.km} km`, p.x - cam, 27.4, { size: 7, color: INK, outline: null });
-    if (this.fighting && !game.dialog.active) this.hud();
     if (this.end) {
       const x = this.end + 192 - cam;
       game.text('Ransbach', x, 90, { size: 14.5, color: INK, outline: null });
       game.text('Westerwaldkreis', x, 101, { size: 6.5, color: INK, outline: null });
     }
   }
+
+  overlay() { if (this.fighting && !this.game.dialog.active) this.hud(); }
 
   result() {
     return [

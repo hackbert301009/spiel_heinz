@@ -26,7 +26,7 @@ export default class Dauer extends Garten {
     this.shoutAt = this.t + 8;
     yield 1;
     for (;;) {
-      const want = this.taught < 3 ? 1 : this.taught < 10 ? 2 : this.taught < 30 ? 3 : 4;
+      const want = this.taught < 3 ? 1 : this.taught < 10 ? 2 : this.taught < 40 ? 3 : 4;
       if (this.hills.filter((h) => h.busy && !h.dizzy && h.goal).length < want) this.wake();
       yield 0.45;
     }
@@ -40,10 +40,12 @@ export default class Dauer extends Garten {
     this.streak++;
     if (this.factor > 1) this.score(100 * (this.factor - 1));
     if (this.streak % 5 === 0 && this.factor <= 5 && this.streak <= 20) game.audio.sfx('charge');
-    if (this.taught % 10 === 0) {
-      this.heinz.bubble = this.boy.bubble = null;
-      this.banner(`${this.taught} Maulwürfe!`, hero.hp < hero.max ? 'Dafür gibt es ein Herz' : 'Heinz ist gerührt', 1.6);
-      if (hero.hp < hero.max && !this.pickups.length) this.drop('heart', hero.x > 146 ? 116 : 176, 124);
+    // Ein Herz zur ersten Fünf, dann zu jeder vollen Zehn, sofern eins fehlt und Platz ist.
+    const spot = [hero.x > 146 ? 116 : 176, hero.x > 146 ? 176 : 116].find((x) => !this.pickups.some((p) => p.x === x));
+    const heart = hero.hp < hero.max && spot !== undefined;
+    if (this.taught % 10 === 0 || (this.taught === 5 && heart)) {
+      this.banner(`${this.taught} Maulwürfe!`, heart ? 'Dafür gibt es ein Herz' : 'Heinz ist gerührt', 1.6);
+      if (heart) this.drop('heart', spot, 124);
     }
   }
   hurt(n) {

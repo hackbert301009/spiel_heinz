@@ -253,12 +253,13 @@ export default class Pc extends Chapter {
     if (d.pos < 0) { d.pos = -d.pos; d.dir = 1; }
     if (!input.pressed('a')) return;
     if (d.pos >= d.zone - 1.5 && d.pos <= d.zone + lv.zone + 1.5) {
-      d.hits++; d.good = 1; d.wait = 0.45;
+      if (!d.missed) this.score(100); // Spur auf Anhieb getroffen
+      d.missed = false; d.hits++; d.good = 1; d.wait = 0.45;
       audio.sfx('repair'); this.game.shake(1);
       this.spray(16, [PAL[7], '#ffffff', PAL[5]]);
       if (d.hits === LEVELS.length) { d.done = true; audio.sfx('charge'); this.spray(40, CONFETTI); } else this.placeZone();
     } else {
-      this.stats.misses++; d.bad = 1; d.wait = 0.35;
+      this.stats.misses++; d.missed = true; d.bad = 1; d.wait = 0.35;
       audio.sfx('error'); this.game.shake(2);
       this.spray(9, [PAL[2], PAL[4], PAL[5]]);
     }

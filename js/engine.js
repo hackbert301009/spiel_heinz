@@ -508,24 +508,32 @@ export class Game {
   }
   drawText() {
     const s = this.scene, cam = s.cam;
-    for (const a of s.actors) if (a.bubble && a.visible) this.drawBubble(a.bubble.text, a.x - cam, a.y - a.z - a.img.height - 5);
-    for (const f of this.floats) this.text(f.text, clamp(f.x - cam, 22, W - 22), f.y, { size: 8, color: f.color, alpha: Math.min(1, f.life * 3) });
+    s.labels?.(); // Schrift in der Welt, liegt unter den Sprechblasen
+    const b = this.banner, half = b ? Math.max(this.textWidth(b.text, 18), this.textWidth(b.sub, 8.5)) / 2 + 3 : 0;
+    // Hinter einer großen Einblendung wäre anderer Text nur Buchstabensalat.
+    const hidden = (x0, x1, y0, y1) => b && y1 > 40 && y0 < 76 && x1 > W / 2 - half && x0 < W / 2 + half;
+    for (const a of s.actors) if (a.bubble && a.visible) this.drawBubble(hidden, a.bubble.text, a.x - cam, a.y - a.z - a.img.height - 5);
+    for (const f of this.floats) {
+      const x = clamp(f.x - cam, 22, W - 22), y = s.fighting ? Math.max(24, f.y) : f.y, w = this.textWidth(f.text, 8) / 2; // nicht über die Herzen
+      if (!hidden(x - w, x + w, y - 4, y + 4)) this.text(f.text, x, y, { size: 8, color: f.color, alpha: Math.min(1, f.life * 3) });
+    }
     s.overlay?.();
     const big = this.canvas.clientWidth < 520 ? 1.3 : 1; // auf kleinen Bildschirmen größer
     if (!this.dialog.active) {
       if (s.stats.coinsMax) this.text(`${s.stats.coins}/${s.stats.coinsMax}`, W - 19, 9.5, { size: 8 * big, align: 'right', color: '#ffd91f' });
       if (s.objective) this.text(s.objective, W / 2, H - 7 - 1.5 * big, { size: 7.5 * big, color: '#fff6ea' });
     }
-    if (this.banner) {
-      const b = this.banner, a = Math.min(1, b.t * 4, (b.max - b.t) * 6 + 0.1);
+    if (b) {
+      const a = Math.min(1, b.t * 4, (b.max - b.t) * 6 + 0.1);
       this.text(b.text, W / 2, 52, { size: 18, color: '#ffd91f', alpha: a });
       if (b.sub) this.text(b.sub, W / 2, 68, { size: 8.5, alpha: a });
     }
   }
-  drawBubble(text, x, y) {
+  drawBubble(hidden, text, x, y) {
     const d = this.d, k = this.k, size = 7.5;
     const w = this.textWidth(text, size) + 9, h = 13;
     const bx = clamp(x - w / 2, 3, Math.max(3, W - w - 3)), by = clamp(y - h, 3, H - h - 5);
+    if (hidden(bx, bx + w, by, by + h)) return;
     d.fillStyle = INK; d.fillRect((bx - 1) * k, by * k, (w + 2) * k, h * k); d.fillRect(bx * k, (by - 1) * k, w * k, (h + 2) * k);
     d.fillStyle = '#fff6ea'; d.fillRect(bx * k, by * k, w * k, h * k);
     const tx = clamp(x, bx + 4, bx + w - 4);

@@ -146,7 +146,7 @@ export default class KofferKapitel extends Chapter {
     const { hero, game, gold } = this;
     // Alle an den Rand, damit Lampen und Sprechblasen sich nicht verdecken.
     this.duck.data.free = true;
-    this.run(this.walk(gold, 212, 137, 60)); this.run(this.walk(this.duck, 40, 132, 90));
+    this.run(this.walk(gold, 200, 134, 60)); this.run(this.walk(this.duck, 40, 132, 90));
     yield* this.walk(hero, 60, 131, 80);
     yield 0.3;
     hero.flip = this.duck.flip = false; gold.flip = true;
@@ -157,7 +157,7 @@ export default class KofferKapitel extends Chapter {
     this.busy = true; // Zeit läuft
     for (this.round = 0; this.round < ROUNDS.length; this.round++) {
       while (this.seq.length < ROUNDS[this.round]) this.seq.push(next());
-      this.state = 'show';
+      this.state = 'show'; this.paid = 0;
       for (;;) {
         yield* this.playback();
         this.step = 0; this.idleT = 0; this.held = null; this.diag = 0; this.state = 'input';
@@ -197,7 +197,8 @@ export default class KofferKapitel extends Chapter {
     const { game } = this;
     this.idleT = 0;
     if (d === this.seq[this.step]) {
-      this.light(d, 0.26); this.step++; this.score(20);
+      this.light(d, 0.26); this.step++;
+      if (this.step > this.paid) { this.paid = this.step; this.score(20); } // jeder Ton zählt je Runde nur einmal
       game.burst(LAMPS[d].x, LAMPS[d].y, 5, [LAMPS[d].on, '#ffffff'], { speed: 60 });
       if (this.step >= this.seq.length) this.state = 'ok';
     } else {
