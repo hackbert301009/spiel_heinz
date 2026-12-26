@@ -182,6 +182,10 @@ export default class Garten extends Chapter {
       yield 0.5;
     }
   }
+  // Stellschrauben, die der Bonusmodus überschreibt
+  get pace() { return this.taught; }
+  get gap() { return 0.6; }           // Mindestabstand zweier Einschläge
+  get heartLimit() { return this.heartAt ? 2 : 3; }
   showGoal() { this.objective = `Maulwürfe: ${this.taught}/${GOAL}`; }
 
   /** Weckt einen Maulwurf, möglichst weit weg und dort, wo noch wenig blüht. */
@@ -201,12 +205,12 @@ export default class Garten extends Chapter {
     yield 0.5;
     for (let n = this.teaching ? 5 : 2; n > 0; n--) {
       yield rnd(0.1, 0.5);
-      const speed = this.teaching ? 58 : (72 + this.taught * 5) * rnd(0.92, 1.08);
-      const tell = this.teaching ? 1 : 0.78 - this.taught * 0.02;
+      const speed = this.teaching ? 58 : (72 + this.pace * 5) * rnd(0.92, 1.08);
+      const tell = this.teaching ? 1 : 0.78 - this.pace * 0.02;
       let due = 0;
       yield () => {
         due = this.t + tell + Math.max(0, dist(h, this.hero) - 20) / speed;
-        return this.arrivals.every((a) => Math.abs(a - due) > 0.6);
+        return this.arrivals.every((a) => Math.abs(a - due) > this.gap);
       };
       this.arrivals.push(due);
       h.warn = tell;
@@ -302,7 +306,7 @@ export default class Garten extends Chapter {
       const v = Math.hypot(s.vx, s.vy), near = Math.hypot(hero.x - s.x, hero.y - 8 - s.y) < 27, k = (s.data.speed * (near ? 0.35 : 1)) / v;
       s.vx *= k; s.vy *= k;
     }
-    if (hero.hp <= (this.heartAt ? 2 : 3) && this.t > this.heartAt && !this.pickups.length) {
+    if (hero.hp <= this.heartLimit && this.t > this.heartAt && !this.pickups.length) {
       this.heartAt = this.t + 14;
       const [x, y] = pick([[116, 124], [176, 124], [146, 116], [92, 118]].filter(([px, py]) => Math.hypot(px - hero.x, py - hero.y) > 24));
       this.drop('heart', x, y);

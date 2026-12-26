@@ -4,6 +4,7 @@ import Garten from './chapters/2-garten.js';
 import Ransbach from './chapters/3-ransbach.js';
 import Koffer from './chapters/4-koffer.js';
 import Finale from './chapters/5-finale.js';
+import Dauer from './chapters/bonus-dauer.js';
 
 export const CHAPTERS = [
   { scene: Pc, world: 'city', title: 'Der PC', text: 'Ein Rechner steht auf der Wiese und will sein Laufwerk neu definiert haben. Die Anleitung liegt in der Geldkassette. Nicht schnöckern!' },
@@ -12,3 +13,6 @@ export const CHAPTERS = [
   { scene: Koffer, world: 'stage', title: 'Der Koffer', text: 'Der Goldständer liebt Gold und bewacht einen Koffer mit einem sehr musikalischen Schloss.' },
   { scene: Finale, world: 'moon', title: 'Das Finale', text: 'Erst muss die Mauer weg, dann warten Heinz und der Goldständer. Immer feste drauf.' },
 ];
+
+/** Bonus, freigeschaltet nach Kapitel 2. */
+export const BONUS = { scene: Dauer, world: 'garden', title: 'Dauerparieren' };

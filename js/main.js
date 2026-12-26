@@ -5,6 +5,7 @@ import { ICON, spriteEl, startSite } from './site.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const COUNT = 5;
+const BONUS = COUNT; // Nummer des Bonusmodus, hinter den Kapiteln
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
 
 /** Kleiner DOM-Baukasten: el('p.klasse', 'Text' | Knoten | [..], { onclick, title.. }) */
@@ -18,11 +19,12 @@ function el(tag, kids = [], props = {}) {
 
 // ---- Fortschritt ----
 const KEY = 'heinz-v1';
-const progress = { unlocked: 0, best: {}, music: true, sfx: true, crt: false, still: false };
+const progress = { unlocked: 0, best: {}, music: true, sfx: true, crt: false, still: false, endless: null };
 try {
   const raw = JSON.parse(localStorage.getItem(KEY)) ?? {};
   if (Number.isInteger(raw.unlocked)) progress.unlocked = Math.max(0, Math.min(COUNT - 1, raw.unlocked));
   for (const k of ['music', 'sfx', 'crt', 'still']) if (typeof raw[k] === 'boolean') progress[k] = raw[k];
+  if (isNum(raw.endless?.moles) && isNum(raw.endless?.score)) progress.endless = { moles: Math.round(raw.endless.moles), score: Math.round(raw.endless.score) };
   for (let i = 0; i < COUNT; i++) {
     const b = raw.best?.[i];
     if (b && isNum(b.score) && isNum(b.stars) && isNum(b.time)) progress.best[i] = { score: Math.round(b.score), stars: Math.min(3, Math.round(b.stars)), time: b.time };
@@ -53,6 +55,13 @@ function showProgress() {
     play.setAttribute('aria-label', `Kapitel ${i + 1} ${best ? 'nochmal ' : ''}spielen`);
     state.replaceChildren(play);
     if (best) state.append(el('p.best', [stars(best.stars, 2), el('span', `Bestwert ${points(best.score)}`)]));
+    if (i === 1 && best) {
+      const rec = progress.endless;
+      state.append(el('div.bonus', [
+        el('button.btn.quiet', 'Dauerparieren', { type: 'button', onclick: () => start(BONUS) }),
+        el('p', rec ? `Rekord: ${rec.moles} Maulwürfe` : 'Bonus: drei Herzen, kein Ende.'),
+      ]));
+    }
   });
 }
 
@@ -105,7 +114,8 @@ async function start(index, checkpoint = 0) {
   busy = true;
   unlock();
   try {
-    chapters = (await loading).CHAPTERS;
+    const mod = await loading;
+    chapters = [...mod.CHAPTERS, mod.BONUS];
     // Hängt die Schrift, geht es nach kurzer Zeit trotzdem los.
     await Promise.race([document.fonts.load('20px "Jersey 15"').catch(() => {}), new Promise((ok) => setTimeout(ok, 1500))]);
   } catch {
@@ -244,10 +254,10 @@ function pause() {
   const go = () => { resume(); if (was) sound.music(was); };
   openSheet('pause', {
     title: 'Pause',
-    body: [el('p.where', `Kapitel ${game.index + 1}: ${chapters[game.index].title}`)],
+    body: [el('p.where', game.index === BONUS ? 'Bonus: Dauerparieren' : `Kapitel ${game.index + 1}: ${chapters[game.index].title}`)],
     buttons: [
       button('Weiter', go),
-      button('Kapitel neu starten', () => start(game.index), '.quiet'),
+      button(game.index === BONUS ? 'Von vorn anfangen' : 'Kapitel neu starten', () => start(game.index), '.quiet'),
       toggle('Musik', 'music', (on) => audio.setMusic(on)),
       toggle('Ton', 'sfx', (on) => audio.setSfx(on)),
       toggle('Bildröhre', 'crt', setCrt),
@@ -278,6 +288,7 @@ function onFinish({ index, stats, time: secs, goals, stars: n }) {
       el('ul.goals', goals.map((g) => el(`li.${g.ok ? 'ok' : 'no'}`, [g.text, el('span.sr', g.ok ? ', geschafft' : ', nicht geschafft')]))),
       facts,
       record ? el('p.record', 'Neuer Bestwert.') : null,
+      index === 1 && !old ? el('p.record', 'Neu auf der Webseite: Dauerparieren.') : null,
     ],
     buttons: [
       last ? null : button('Nächstes Kapitel', () => start(index + 1)),
@@ -288,8 +299,27 @@ function onFinish({ index, stats, time: secs, goals, stars: n }) {
   [...row.children].slice(0, n).forEach((c, i) => setTimeout(() => { if (c.isConnected) sound.sfx(`tone${i}`); }, 350 + i * 260));
 }
 
+/** Ende im Bonusmodus: kein Scheitern, sondern ein Ergebnis. */
+function onBonusEnd({ taught, stats, t }) {
+  const old = progress.endless, record = taught > 0 && (!old || taught > old.moles || (taught === old.moles && stats.score > old.score));
+  if (record) { progress.endless = { moles: taught, score: stats.score }; save(); }
+  openSheet('lost', {
+    title: taught === 1 ? '1 Maulwurf' : `${taught} Maulwürfe`,
+    body: [
+      el('dl.facts', [
+        el('div', [el('dt', 'Punkte'), el('dd', points(stats.score))]),
+        el('div', [el('dt', 'Zeit'), el('dd', time(t))]),
+        el('div', [el('dt', 'Perfekt'), el('dd', points(stats.perfect))]),
+      ]),
+      record ? el('p.record', 'Neuer Rekord.') : old ? el('p.record', `Dein Rekord: ${old.moles}`) : null,
+    ],
+    buttons: [button('Nochmal', () => start(BONUS)), button('Zur Webseite', () => close(), '.quiet')],
+  });
+}
+
 function onGameOver() {
   sound.music(null);
+  if (game.index === BONUS) { onBonusEnd(game.scene); return; }
   openSheet('lost', {
     title: 'Das war nischt.',
     body: [],
