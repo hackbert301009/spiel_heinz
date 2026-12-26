@@ -23,7 +23,7 @@ Webseite und Spiel sind reines HTML, CSS und JavaScript, ohne Build-Schritt und 
 | --- | --- |
 | `index.html`, `css/`, `js/main.js` | Webseite, Menüs, Spielstand |
 | `js/engine.js` | Spielschleife, Figuren, Dialoge, Geschosse, HUD |
-| `js/chapters/` | die fünf Kapitel und der Bonusmodus Dauerparieren |
+| `js/chapters/` | die fünf Kapitel und die Bonusmodi Dauerparieren und Endlosfahrt |
 | `js/art.js`, `js/data.js` | Grafik; `data.js` enthält die Originalbilder aus `main.ts` |
 | `js/audio.js` | Musik und Töne, live per Web Audio erzeugt |
 | `js/input.js` | Tastatur, Touch und Gamepad |
